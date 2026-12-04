@@ -63,17 +63,16 @@
     --lp-in-sm:320ms;   /* 小面板（气泡 / 输入坞）：体量小，同一曲线但走得更快 */
     --lp-out-sm:220ms;
     --lp-ease:cubic-bezier(.22,.61,.24,1);
-    /* 【老设备版 lean build · 侧栏式景深】保留 blur 对焦质感，去掉方向花活。
-       模糊值取主仓的一半（12→6 / 6→3 / 4→2 / 6→3），老手机扛得住逐帧滤波；
-       方向三兄弟（scale/shift/rot）归零，13 个 lp* 四向关键帧自动退化为
-       「原地模糊对焦淡入淡出」——跟侧栏抽屉同一套观感，无 3D 透视/旋转冲入。
-       时长曲线 --lp-in/out/ease 保留，动画依旧平滑；--lp-dim 遮罩压暗保留。 */
+    /* 【老设备版 lean build · 侧栏式手感】跟主仓同一手感，模糊减半。
+       scale .975 + shift 12px 给「稍微有点」的位移缩放感，blur 取主仓一半
+       (6/3/2/3px)老手机扛得住；rot=0 无 3D 旋转，perspective 在无旋转时无视觉影响。
+       时长曲线 --lp-in/out/ease 保留；--lp-dim 遮罩压暗保留。 */
     --lp-blur:6px;
     --lp-blur-sm:3px;
     --lp-blur-xs:2px;
     --lp-page-blur:3px;
-    --lp-scale:1;
-    --lp-shift:0px;
+    --lp-scale:.975;
+    --lp-shift:12px;
     --lp-rot:0deg;
     --lp-persp:1200px;
     --lp-dim:.30;
