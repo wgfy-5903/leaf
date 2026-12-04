@@ -63,16 +63,16 @@
     --lp-in-sm:320ms;   /* 小面板（气泡 / 输入坞）：体量小，同一曲线但走得更快 */
     --lp-out-sm:220ms;
     --lp-ease:cubic-bezier(.22,.61,.24,1);
-    /* 【老设备版 lean build · 侧栏式手感】跟主仓同一手感，模糊减半。
-       scale .975 + shift 12px 给「稍微有点」的位移缩放感，blur 取主仓一半
-       (6/3/2/3px)老手机扛得住；rot=0 无 3D 旋转，perspective 在无旋转时无视觉影响。
-       时长曲线 --lp-in/out/ease 保留；--lp-dim 遮罩压暗保留。 */
+    /* 【老设备版 lean build · 原地对焦式】跟主仓同一手感，模糊减半。
+       弹出层去掉位移推动(看着硬)，只留轻微缩放 + 模糊对焦：shift/rot 归零，
+       scale .975 保留；blur 取主仓一半(6/3/2/3px)老手机扛得住。
+       侧栏抽屉的 translateX 滑入不走这些变量，是独立手感、不受影响。 */
     --lp-blur:6px;
     --lp-blur-sm:3px;
     --lp-blur-xs:2px;
     --lp-page-blur:3px;
     --lp-scale:.975;
-    --lp-shift:12px;
+    --lp-shift:0px;
     --lp-rot:0deg;
     --lp-persp:1200px;
     --lp-dim:.30;
@@ -287,7 +287,7 @@
     background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
     box-shadow:var(--elev-3); padding:8px;
     visibility:hidden; pointer-events:none; opacity:0;
-    transform:translateY(-6px) scale(.97); filter:blur(var(--lp-blur-sm));
+    transform:scale(.97); filter:blur(var(--lp-blur-sm));
     transform-origin:50% 0;
     transition:opacity var(--lp-out-sm) var(--lp-ease), transform var(--lp-out-sm) var(--lp-ease),
                filter var(--lp-out-sm) var(--lp-ease), visibility 0s linear var(--lp-out-sm);
@@ -712,7 +712,7 @@
      糊到 6px 就散架了。transform 里的 -50% 是水平居中，任何状态都不能丢。 */
   .toast{ position:fixed; bottom:90px; left:50%; background:var(--ink); color:var(--paper); padding:10px 20px; border-radius:var(--r-md); font-size:13.5px; z-index:240; pointer-events:none;
           opacity:0; visibility:hidden; filter:blur(var(--lp-blur-xs));
-          transform:translate(-50%, 8px) scale(.985);
+          transform:translate(-50%, 0) scale(.985);
           transition:opacity var(--lp-out-sm) var(--lp-ease), transform var(--lp-out-sm) var(--lp-ease),
                      filter var(--lp-out-sm) var(--lp-ease), visibility 0s linear var(--lp-out-sm) }
   .toast.show{ opacity:1; visibility:visible; filter:blur(0); transform:translate(-50%, 0) scale(1);
