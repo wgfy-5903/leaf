@@ -420,7 +420,7 @@
   .empty .kicker{ font-size:12px; color:var(--muted); margin-bottom:17px }
   .empty .big{ font-size:30px; font-weight:400; color:#1f1f1f; line-height:1.4; margin-bottom:14px }
   .empty .note{ font-size:14px; color:#6b675f; white-space:pre-line; line-height:28px }
-  .empty .foot{ position:absolute; left:0; bottom:31px; font-size:11px; color:#a8a49b }
+  .empty .foot{ margin-top:clamp(40px, calc(100vh - 454px), 480px); font-size:11px; color:#a8a49b }
 
 
   /* ---------- 卡片 ---------- */
@@ -1015,7 +1015,11 @@
     .composer{ display:block }
     .dock{ display:none !important }
     #list{ margin-left:auto; margin-right:auto }
-    .empty{ padding-top:120px }
+    /* 空状态按设计稿贴主区左侧(x=56),不随卡片流居中限宽漂移 */
+    .empty{ margin-left:calc((100% - 680px) / -2) }
+  }
+  @media (min-width:1200px){
+    .empty{ margin-left:calc((100% - 720px) / -2) }
   }
   /* 手机：FAB 常驻、输入面板按需弹出；列表底部留白给 FAB 与展开面板 */
   @media (max-width:820px){
