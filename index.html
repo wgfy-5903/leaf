@@ -164,6 +164,10 @@
     body:not(.sb-collapsed) .header-logo{ display:none }
   }
   .header-spacer{ flex:1 }
+  /* 设计稿：桌面侧栏展开时顶栏只覆盖主区(x=268起),不压住侧栏 logo；收起后回到 x=0 */
+  @media (min-width:821px){
+    body:not(.sb-collapsed) .app-header{ left:268px }
+  }
   .header-search{
     width:36px; height:36px; padding:0; border:none; background:transparent;
     cursor:pointer; display:flex; align-items:center; justify-content:center;
@@ -176,14 +180,14 @@
   .sidebar{
     width:268px; flex:0 0 268px; background:var(--sidebar-bg);
     border-right:1px solid rgba(48,44,36,0.10);
-    display:flex; flex-direction:column; padding:24px 20px; gap:8px;
+    display:flex; flex-direction:column; padding:34px 20px; gap:8px;
     overflow-y:auto; z-index:60; position:relative;
     -webkit-overflow-scrolling:touch;
   }
   /* 侧栏 header：logo + 设置按钮（右上角） */
   .sidebar-header{
     display:flex; flex-direction:column; align-items:flex-start;
-    padding-left:6px; margin-bottom:12px;
+    padding-left:6px; margin-bottom:21px;
   }
   .sidebar-logo{
     display:flex; flex-direction:column; align-items:flex-start; gap:6px;
@@ -319,7 +323,7 @@
   /* 全部 MEMO 主按钮 —— active 时高亮 */
   .nav-primary{
     background:var(--cyan); color:var(--paper); border-radius:var(--r-md);
-    padding:9px 12px; font-size:13px; font-weight:600;
+    padding:10px 12px; font-size:13px; font-weight:600;
     display:flex; align-items:center; gap:10px; cursor:pointer;
     border:none; width:100%; justify-content:flex-start; transition:opacity .15s;
   }
@@ -412,7 +416,7 @@
   #asb.hot, #asb.drag{ background:var(--sb-hover) }
 
   .empty{
-    text-align:left; color:var(--muted); padding:178px 8px 90px; font-size:14px;
+    text-align:left; color:var(--muted); padding:22px 8px 90px; font-size:14px;
     line-height:1.8; position:relative; min-height:calc(100vh - var(--header-h) - 22px);
     font-family:"Noto Serif SC","Songti SC","SimSun","STSong",Georgia,serif;
   }
@@ -420,7 +424,7 @@
   .empty .kicker{ font-size:12px; color:var(--muted); margin-bottom:17px }
   .empty .big{ font-size:30px; font-weight:400; color:#1f1f1f; line-height:1.4; margin-bottom:14px }
   .empty .note{ font-size:14px; color:#6b675f; white-space:pre-line; line-height:28px }
-  .empty .foot{ margin-top:clamp(40px, calc(100vh - 454px), 480px); font-size:11px; color:#a8a49b }
+  .empty .foot{ margin-top:clamp(40px, calc(100vh - 469px), 480px); font-size:11px; color:#a8a49b }
 
 
   /* ---------- 卡片 ---------- */
@@ -883,7 +887,7 @@
     font-family:"Noto Serif SC","Songti SC","SimSun","STSong",Georgia,serif;
     -webkit-overflow-scrolling:touch; overflow-y:auto;
   }
-  .cp-input{ min-height:72px; max-height:38vh; font-size:15px; padding:0 }
+  .cp-input{ min-height:64px; max-height:38vh; font-size:15px; padding:0 }
   .cp-bar{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding-top:8px; margin-top:8px; border-top:1px solid var(--line) }
   .cp-fmt{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; flex:1 1 auto }
   .cp-fmt button, .il-fmt button, .qi-fmt button{
@@ -899,6 +903,9 @@
     white-space:nowrap; -webkit-appearance:none; appearance:none;
   }
   .cp-send:active, .il-save:active, .qi-send:active{ opacity:.85 }
+  /* 桌面常驻 composer 保存按钮按设计稿为青绿纯文字，不用实心块 */
+  .cp-send{ background:transparent; color:var(--cyan); border-color:transparent; padding:7px 10px; font-weight:400 }
+  .cp-fmt button{ min-width:30px; height:28px; font-size:12px }
 
   /* 手机：FAB 唤出的临时输入面板（作者 2026-11-09 21:16 改）。
      不再常驻：默认隐藏，点 FAB 后以非线性曲线自下方展开；收起时对称退回。
@@ -1004,22 +1011,17 @@
   /* Pad：侧栏收窄 + 主区限宽 + 触摸命中区 */
   @media (min-width:821px) and (max-width:1199px){
     .sidebar{ width:220px; flex:0 0 220px }
-    .composer, #list{ max-width:680px }
+    .composer, .card{ max-width:680px }
     .cp-fmt button, .il-fmt button, .qi-fmt button, .qi-actions button{ min-height:44px; min-width:44px }
   }
   /* 电脑：主区限宽，消除整屏空白 */
   @media (min-width:1200px){
-    .composer, #list{ max-width:720px }
+    .composer, .card{ max-width:720px }
   }
   @media (min-width:821px){
     .composer{ display:block }
     .dock{ display:none !important }
-    #list{ margin-left:auto; margin-right:auto }
-    /* 空状态按设计稿贴主区左侧(x=56),不随卡片流居中限宽漂移 */
-    .empty{ margin-left:calc((100% - 680px) / -2) }
-  }
-  @media (min-width:1200px){
-    .empty{ margin-left:calc((100% - 720px) / -2) }
+    .card{ margin-left:auto; margin-right:auto }
   }
   /* 手机：FAB 常驻、输入面板按需弹出；列表底部留白给 FAB 与展开面板 */
   @media (max-width:820px){
@@ -1065,7 +1067,7 @@
   @media (min-width:821px){
     .sidebar{ box-shadow:var(--elev-1); transition:width var(--d2) var(--ease-std), flex-basis var(--d2) var(--ease-std) }
   }
-  .app-header{ background:var(--surface) }
+  .app-header{ background:var(--paper) }
 
   /* 统一的过渡节奏：微交互 d1/standard，按压回弹 spring（轻微过冲，不是乱弹） */
   button, .nav-btn, .tag-item, .settings-item, .sidebar-footer-item, .header-hamburger,
