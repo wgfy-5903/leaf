@@ -358,14 +358,12 @@
   .sort-mode .tag-item{ cursor:default }
   .tag-list{ list-style:none; padding:0; margin:0 }
   .tag-item{
-    display:flex; align-items:center; gap:10px; padding:8px 10px;
+    display:flex; align-items:center; gap:10px; padding:8px 14px;
     border-radius:var(--r-sm); cursor:pointer; font-size:14px; color:var(--ink);
     transition:background .12s;
   }
   .tag-item:active{ background:rgba(47,158,158,0.06) }
   .tag-item.active{ background:var(--tag-bg); color:var(--cyan) }
-  .tag-dot{ width:8px; height:8px; border-radius:50%; background:var(--cyan-soft); flex-shrink:0 }
-  .tag-item.active .tag-dot{ background:var(--cyan) }
   .tag-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .tag-count{ font-size:12px; color:var(--muted); flex-shrink:0 }
 
@@ -1206,7 +1204,6 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input class="sf-input" id="sideSearch" type="text" placeholder="搜索 MEMO 和 #标签" autocomplete="off" spellcheck="false" aria-label="搜索 MEMO 和 #标签">
       <button type="button" class="sf-clear" id="sideSearchClear" aria-label="清空搜索">✕</button>
-      <span class="sf-kbd" aria-hidden="true">Ctrl K</span>
     </div>
 
     <button class="nav-primary" id="navAll">
@@ -2059,7 +2056,6 @@ function renderTags(){
         + '</span>'
       : '';
     return '<li class="tag-item'+(isActive?' active':'')+(tagSortMode?' sortable':'')+'" data-tag="'+escapeHtml(k)+'">'
-      + '<span class="tag-dot"></span>'
       + '<span class="tag-name">#'+escapeHtml(k)+'</span>'
       + '<span class="tag-count">'+counts[k]+'</span>'
       + move
