@@ -38,44 +38,32 @@
     --drawer-shadow:18px 0 48px -16px rgba(26,24,20,0.55), 0 0 0 1px rgba(48,44,36,0.06);
     --elev-4:0 16px 34px -10px rgba(58,52,40,0.20);
     --card-shadow:var(--elev-1);
-    /* 非线性动效：standard 状态 / emphasized 入场 / 轻微回弹（作者要求减弱幅度） */
-    --ease-std:cubic-bezier(.2,0,0,1);
-    --ease-emp:cubic-bezier(.2,0,0,1);
-    --ease-out:cubic-bezier(.3,0,.8,1);   /* 单调减速；原 .15 会让退场末段暴冲回拉 */
-    --ease-spring:cubic-bezier(.22,1.06,.36,1);   /* 过冲由 1.4 降到 1.06，不再过度 */
-    --d1:.13s; --d2:.24s; --d3:.38s; --d4:.52s;
+    /* ===== Material Design 2 · Motion（严格 MD2 规范）=====
+       三条官方曲线：Standard（状态变化）/ Decelerate（入场）/ Accelerate（退场）
+       四档时长：Micro 150ms / Short 200ms / Medium 250ms / Long 300ms
+       已彻底砍掉原 lp* 景深体系：blur / perspective / rotate / 非对称模糊退场。 */
+    --md-standard:cubic-bezier(.4,0,.2,1);
+    --md-decel:cubic-bezier(0,0,.2,1);
+    --md-accel:cubic-bezier(.4,0,1,1);
+    --md-micro:150ms; --md-short:200ms; --md-medium:250ms; --md-long:300ms;
+    --ease-std:var(--md-standard);
+    --ease-emp:var(--md-decel);
+    --ease-out:var(--md-decel);
+    --ease-spring:var(--md-standard);   /* MD2 无过冲回弹 */
+    --ease-soft:var(--md-standard);
+    --d1:var(--md-micro); --d2:var(--md-short); --d3:var(--md-medium); --d4:var(--md-long);
     /* 滚动条：停手多久后开始淡出；显隐同一条曲线、同一个时长 */
     --sb-hold:900ms;
-    --sb-fade:340ms;
-    --ease-soft:cubic-bezier(.33,0,.2,1);   /* 长尾减速：适合"缓缓显形/隐去"这类无外力动画 */
-
-    /* ===== 弹出式面板 · 统一景深参数（全站唯一来源，改这里即三端同步） =====
-       命名约定：--lp-* = layer panel。
-         · 时长  --lp-in / --lp-out：入场略长、出场更短 —— 进场要"化开"，退场要"收回"；
-         · 曲线  --lp-ease：进出场共用同一条；它只作用在一个进度 p 上，所有幅度
-                 （模糊 / 位移 / 缩放 / 透视 / 透明度）都是 p 的一次函数，
-                 所以不可能出现"先糊后移"的错拍；
-         · 幅度  --lp-blur / --lp-shift / --lp-scale / --lp-rot / --lp-persp / --lp-page-blur；
-         · 分档  大面板（sheet / 抽屉）用完整幅度，小面板（气泡 / 输入坞）用 -sm 档，
-                 背景层（scrim 后面的页面）单独一个 --lp-page-blur。 */
-    --lp-in:420ms;
-    --lp-out:320ms;     /* 退场略长：面板全程可见地淡出 + 模糊同步升起，景深才看得完整 */
-    --lp-in-sm:320ms;   /* 小面板（气泡 / 输入坞）：体量小，同一曲线但走得更快 */
-    --lp-out-sm:220ms;
-    --lp-ease:cubic-bezier(.22,.61,.24,1);
-    /* 【老设备版 lean build · 原地对焦式】跟主仓同一手感，模糊减半。
-       弹出层去掉位移推动(看着硬)，只留轻微缩放 + 模糊对焦：shift/rot 归零，
-       scale .975 保留；blur 取主仓一半(6/3/2/3px)老手机扛得住。
-       侧栏抽屉的 translateX 滑入不走这些变量，是独立手感、不受影响。 */
-    --lp-blur:6px;
-    --lp-blur-sm:3px;
-    --lp-blur-xs:2px;
-    --lp-page-blur:3px;
-    --lp-scale:.975;
-    --lp-shift:0px;
-    --lp-rot:0deg;
-    --lp-persp:1200px;
-    --lp-dim:.30;
+    --sb-fade:var(--md-short);
+    /* 兼容旧引用名 → 全部映射到 MD2 档位，幅度归零 */
+    --lp-in:var(--md-long);
+    --lp-out:var(--md-short);
+    --lp-in-sm:var(--md-short);
+    --lp-out-sm:var(--md-micro);
+    --lp-ease:var(--md-standard);
+    --lp-blur:0px; --lp-blur-sm:0px; --lp-blur-xs:0px; --lp-page-blur:0px;
+    --lp-scale:.98; --lp-shift:0px; --lp-rot:0deg; --lp-persp:none;
+    --lp-dim:.32;
     --header-h:48px;
     --dock-h:190px;   /* 由 syncDockPadding() 按展开面板实际高度动态更新 */
     --dock-bg:var(--surface-2); --dock-blur-bg:var(--surface-2);  /* 不透明纸片，不再高斯模糊 */
@@ -507,7 +495,7 @@
     background:var(--cyan); color:#fff; border:none;
     cursor:pointer; display:flex; align-items:center; justify-content:center;
     box-shadow:var(--elev-2);
-    transition:transform var(--d2) var(--ease-spring), opacity var(--d2) var(--ease-std),
+    transition:transform var(--d2) var(--md-standard), opacity var(--d2) var(--ease-std),
                box-shadow var(--d2) var(--ease-std);
     -webkit-tap-highlight-color:transparent;
   }
@@ -528,13 +516,12 @@
     background:var(--cyan); color:#fff;
     display:none; align-items:center; justify-content:center;
     box-shadow:0 8px 20px -8px rgba(30,60,60,.5);
-    transition:transform var(--d2) var(--ease-spring), opacity var(--d2) var(--ease-std);
+    transition:transform var(--d2) var(--md-standard), opacity var(--d2) var(--ease-std);
     -webkit-tap-highlight-color:transparent;
   }
-  .card-collapse.show{ display:flex; animation:ccIn var(--d2) var(--ease-spring) both }
+  .card-collapse.show{ display:flex; animation:mdElevScaleIn var(--md-short) var(--md-decel) both }
   .card-collapse:active{ transform:scale(.92) }
   .card-collapse svg{ width:22px; height:22px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
-  @keyframes ccIn{ from{ opacity:0; transform:translateY(12px) scale(.7) } to{ opacity:1; transform:none } }
 
   /* ---------- 编辑器（底部上滑面板，非全屏） ---------- */
   .editor-mask{ position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(0,0,0,.30); z-index:195; opacity:0; pointer-events:none; transition:opacity .25s }
@@ -700,10 +687,10 @@
     -webkit-backdrop-filter:blur(var(--lp-page-blur)); backdrop-filter:blur(var(--lp-page-blur));
     cursor:pointer; padding:8vw;
   }
-  .yiyan-mask.open{ display:flex; animation:lpScrimIn var(--lp-in) var(--lp-ease) backwards }
-  .yiyan-mask.closing{ display:flex; animation:lpScrimOut var(--lp-out) var(--lp-ease) forwards; pointer-events:none }
-  .yiyan-mask.open .yiyan-text{ animation:lpPopIn var(--lp-in) var(--lp-ease) backwards }
-  .yiyan-mask.closing .yiyan-text{ animation:lpPopOut var(--lp-out) var(--lp-ease) forwards }
+  .yiyan-mask.open{ display:flex; animation:mdScrimIn var(--md-medium) var(--md-standard) backwards }
+  .yiyan-mask.closing{ display:flex; animation:mdScrimOut var(--md-short) var(--md-accel) forwards; pointer-events:none }
+  .yiyan-mask.open .yiyan-text{ animation:mdElevScaleIn var(--md-long) var(--md-decel) backwards }
+  .yiyan-mask.closing .yiyan-text{ animation:mdElevScaleOut var(--md-short) var(--md-accel) forwards }
   .yiyan-text{ font-family:"Optima","Palatino Linotype","Palatino","Candara","Songti SC",Georgia,"Times New Roman",serif; font-size:clamp(18px,4.2vw,27px); color:var(--cyan); text-align:center; line-height:2.1; max-width:760px; text-shadow:0 1px 0 rgba(255,255,255,0.4); white-space:pre-wrap; word-break:break-word }
   .yiyan-text.empty{ font-size:clamp(40px,12vw,90px); line-height:1 }
 
@@ -1074,7 +1061,7 @@
     transition:background var(--d1) var(--ease-std), color var(--d1) var(--ease-std),
                border-color var(--d1) var(--ease-std), opacity var(--d1) var(--ease-std),
                box-shadow var(--d2) var(--ease-std),
-               transform var(--d1) var(--ease-spring);
+               transform var(--d1) var(--md-standard);
   }
   .cp-fmt button:active, .qi-fmt button:active, .il-fmt button:active,
   .cp-send:active, .qi-send:active, .il-save:active,
@@ -1101,143 +1088,43 @@
       transition-duration:.01ms !important;
     }
   }
-  /* ===== 弹出式面板 · 统一景深动效（三端逐字一致） =====
-     【判定标准】同时满足以下四条，才算「弹出类面板」，纳入本套动画：
-       ① 覆盖层：fixed 定位、不参与文档流，出现时压在主内容之上；
-       ② 临时性：由用户动作唤起，随时可关闭，关掉即不占位（display / visibility 归零）；
-       ③ 不改上下文：不切 view、不改路由、不动筛选与滚动位置；
-       ④ 有独立载体：自身是一个完整面板，而不是控件的一次状态变化。
-     纳入（本文件内全部适用对象）：
-       · 侧栏抽屉（≤820px 的 .sidebar + .sidebar-mask）
-       · 设置 / 关于 / 回顾（.modal-mask > .modal，四向锚定）
-       · 居中彩蛋（.yiyan-mask）
-       · 搜索浮层（.search-pop，锚定气泡）
-       · FAB 输入坞（.dock，底部 sheet）
-       · 瞬时提示（.toast）
-     显式排除：
-       · 全屏页面与路由级视图：view=all / trash 的列表切换是页面态，不做位移动画；
-       · 常驻内联容器：≥821px 的侧栏、.composer 常驻输入框、卡片内的 .inline-editor
-         （后者属于内容态，随卡片流一起滚动，不是"浮起来的层"）；
-       · 已停用的 .editor / .editor-mask（display:none，历史 90vh 上滑模态）；
-       · .fab / .card-collapse / #asb —— 控件级反馈（按钮 / 悬浮钮 / 滚动条），不是面板。
-     【统一映射】设进度 p∈[0,1]。CSS 的关键帧是「按属性各自取锚点」的：blur、位移、
-       缩放、透视只在 0% 与 100% 出现，于是它们各自只有一段，共用唯一曲线 --lp-ease
-       → blur = max·(1-p)、位移 = shift·(1-p)、缩放 = 1-(1-scale)·(1-p)，严格同相。
-       透明度只在入场的 18% 处插一个锚点：让不透明的纸面在前 75ms
-       内就到位，之后只做"对焦"。理由是大面积文字面板若全程半透明，背后的卡片文字会
-       透上来形成重影，看起来像渲染错误——这是景深，不是双重曝光。
-       退场则相反：透明度前 62% 保持不透明（模糊与位移照常推进，读起来是"纸面失焦后撤"），
-       最后 38% 才溶解到 0（"再消散"）。不这么做的话，缓动曲线前段太陡，面板会在
-       模糊升起来之前就隐形——退场只剩一次普通淡出；若把淡出拉满全程，又会在中段
-       出现"隔着半透明纸看列表"的双重曝光。scrim 同样保持到 62% 再清，
-       背景不会先于面板"秒变清晰"。
-     入场 backwards / 退场 forwards（绝不用 both：残留 transform 会创建 containing
-     block，干扰面板内部定位——上一轮"弹窗从另一边冲入"的根因）。
-     方向由 openLayer → anchorFor() 写入 .anchor-*，位移与透视都朝锚点那一侧。 */
-  @keyframes lpInL{
-    0%  { opacity:0; filter:blur(var(--lp-blur));
-          transform:perspective(var(--lp-persp)) translate3d(calc(var(--lp-shift) * -1),0,0) rotateY(var(--lp-rot)) scale(var(--lp-scale)) }
-    18% { opacity:1 }
-    100%{ opacity:1; filter:blur(0px); transform:none }
+  /* ===== Material Design 2 · Motion（严格 MD2，三端逐字一致）=====
+     曲线：Standard cubic-bezier(.4,0,.2,1)（状态变化）
+           Decelerate cubic-bezier(0,0,.2,1)（进入屏幕）
+           Accelerate cubic-bezier(.4,0,1,1)（离开屏幕）
+     时长：Micro 150ms / Short 200ms / Medium 250ms / Long 300ms
+     模式：Elevation Scale（弹窗/菜单）、Fade Through（内容切换）、
+           Fade（遮罩与彩蛋）。已彻底移除原 lp* 景深体系
+           （blur / perspective / rotate / 非对称溶解 / 过冲回弹）。 */
+
+  /* MD2 Elevation Scale：弹窗入场 300ms decelerate，退场 200ms accelerate */
+  @keyframes mdElevScaleIn{
+    from{ opacity:0; transform:scale(.9) }
+    to  { opacity:1; transform:scale(1) }
   }
-  @keyframes lpInR{
-    0%  { opacity:0; filter:blur(var(--lp-blur));
-          transform:perspective(var(--lp-persp)) translate3d(var(--lp-shift),0,0) rotateY(calc(var(--lp-rot) * -1)) scale(var(--lp-scale)) }
-    18% { opacity:1 }
-    100%{ opacity:1; filter:blur(0px); transform:none }
+  @keyframes mdElevScaleOut{
+    from{ opacity:1; transform:scale(1) }
+    to  { opacity:0; transform:scale(.96) }
   }
-  @keyframes lpInT{
-    0%  { opacity:0; filter:blur(var(--lp-blur));
-          transform:perspective(var(--lp-persp)) translate3d(0,calc(var(--lp-shift) * -1),0) rotateX(calc(var(--lp-rot) * -1)) scale(var(--lp-scale)) }
-    18% { opacity:1 }
-    100%{ opacity:1; filter:blur(0px); transform:none }
-  }
-  @keyframes lpInB{
-    0%  { opacity:0; filter:blur(var(--lp-blur));
-          transform:perspective(var(--lp-persp)) translate3d(0,var(--lp-shift),0) rotateX(var(--lp-rot)) scale(var(--lp-scale)) }
-    18% { opacity:1 }
-    100%{ opacity:1; filter:blur(0px); transform:none }
-  }
-  /* 退场不是入场的镜像：只沿原轴回收 70% 行程，同时缩放再收 70%、模糊回升 70%。
-     满程甩出会让模糊来不及被看见（画面大部分时间在屏幕外），也不像"退层"而像"被拖走"。
-     透明度不设中间锚点、与模糊一起铺满全程：旧版 65% 处就归零，结果面板在模糊
-     升起来之前已经隐形，退场看起来"没有景深"——现在淡出与变糊同步走完 --lp-out。 */
-  @keyframes lpOutL{
-    0%  { opacity:1; filter:blur(0px); transform:none }
-    62% { opacity:1 }
-    100%{ opacity:0; filter:blur(calc(var(--lp-blur) * .7));
-          transform:perspective(var(--lp-persp)) translate3d(calc(var(--lp-shift) * -.7),0,0) rotateY(calc(var(--lp-rot) * .7)) scale(calc(1 - (1 - var(--lp-scale)) * .7)) }
-  }
-  @keyframes lpOutR{
-    0%  { opacity:1; filter:blur(0px); transform:none }
-    62% { opacity:1 }
-    100%{ opacity:0; filter:blur(calc(var(--lp-blur) * .7));
-          transform:perspective(var(--lp-persp)) translate3d(calc(var(--lp-shift) * .7),0,0) rotateY(calc(var(--lp-rot) * -.7)) scale(calc(1 - (1 - var(--lp-scale)) * .7)) }
-  }
-  @keyframes lpOutT{
-    0%  { opacity:1; filter:blur(0px); transform:none }
-    62% { opacity:1 }
-    100%{ opacity:0; filter:blur(calc(var(--lp-blur) * .7));
-          transform:perspective(var(--lp-persp)) translate3d(0,calc(var(--lp-shift) * -.7),0) rotateX(calc(var(--lp-rot) * -.7)) scale(calc(1 - (1 - var(--lp-scale)) * .7)) }
-  }
-  @keyframes lpOutB{
-    0%  { opacity:1; filter:blur(0px); transform:none }
-    62% { opacity:1 }
-    100%{ opacity:0; filter:blur(calc(var(--lp-blur) * .7));
-          transform:perspective(var(--lp-persp)) translate3d(0,calc(var(--lp-shift) * .7),0) rotateX(calc(var(--lp-rot) * .7)) scale(calc(1 - (1 - var(--lp-scale)) * .7)) }
-  }
-  /* 遮罩：磨砂半径恒定，只让 opacity 走同一条曲线。
-     旧版把 backdrop-filter 的 blur(0→6→0) 也塞进关键帧：半径每帧都变，整屏
-     背景必须逐帧重新卷积，无法命中浏览器的卷积缓存——桌面视口越大越贵，
-     退场（从设置 / 关于返回）就表现为「景深过程一顿一顿」。
-     现在半径由静态声明固定（模态 ::before / .yiyan-mask），关键帧只推 opacity；
-     视觉上「磨砂逐渐变强/变弱」由整层透明度承担，与 28 节抽屉遮罩完全同一套做法。
-     背景磨砂始终只作用在遮罩这一层，不碰页面排版与滚动。 */
-  @keyframes lpScrimIn{
-    from{ opacity:0 }
-    to  { opacity:1 }
-  }
-  @keyframes lpScrimOut{
-    from{ opacity:1 }
-    62% { opacity:.7 }
-    to  { opacity:0 }
-  }
-  /* 居中彩蛋：只有"向前浮起"一个动作，没有方向轴 */
-  @keyframes lpPopIn{
-    from{ opacity:0; filter:blur(var(--lp-blur)); transform:scale(calc(var(--lp-scale) + .01)) }
-    to  { opacity:1; filter:blur(0px); transform:none }
-  }
-  @keyframes lpPopOut{
-    from{ opacity:1; filter:blur(0px); transform:none }
-    62% { opacity:1 }
-    to  { opacity:0; filter:blur(calc(var(--lp-blur) * .7)); transform:scale(calc(1 - (1 - var(--lp-scale)) * .7)) }
-  }
-  /* 接入点 · 模态层：动画挂在遮罩的子面板上，方向由 .anchor-* 决定 */
-  .modal-mask.anchor-left   > .modal{ transform-origin:0 50% }
-  .modal-mask.anchor-right  > .modal{ transform-origin:100% 50% }
-  .modal-mask.anchor-top    > .modal{ transform-origin:50% 0 }
-  .modal-mask.anchor-bottom > .modal{ transform-origin:50% 100% }
-  .modal-mask.anchor-left.open     > .modal{ animation:lpInL var(--lp-in) var(--lp-ease) backwards }
-  .modal-mask.anchor-right.open    > .modal{ animation:lpInR var(--lp-in) var(--lp-ease) backwards }
-  .modal-mask.anchor-top.open      > .modal{ animation:lpInT var(--lp-in) var(--lp-ease) backwards }
-  .modal-mask.anchor-bottom.open   > .modal{ animation:lpInB var(--lp-in) var(--lp-ease) backwards }
-  .modal-mask.anchor-left.closing  > .modal{ animation:lpOutL var(--lp-out) var(--lp-ease) forwards }
-  .modal-mask.anchor-right.closing > .modal{ animation:lpOutR var(--lp-out) var(--lp-ease) forwards }
-  .modal-mask.anchor-top.closing   > .modal{ animation:lpOutT var(--lp-out) var(--lp-ease) forwards }
-  .modal-mask.anchor-bottom.closing> .modal{ animation:lpOutB var(--lp-out) var(--lp-ease) forwards }
-  /* 不在静止态写 will-change：transform / filter 动画本身就会把面板提为合成层，
-     动画结束后自动降回，文字恢复次像素抗锯齿。挂常驻 will-change 反而会让面板
-     一直留在合成层上，正文字重看起来发灰。 */
-  /* 固定半径只挂在「面板活着」的两个状态上：完全关闭时不留 backdrop-filter，
-     平时滚动页面不为这层磨砂付任何代价。radius 不进关键帧 → 可缓存。 */
+  /* MD2 Fade Through：内容切换 / 彩蛋显隐 */
+  @keyframes mdFadeIn{ from{ opacity:0 } to{ opacity:1 } }
+  @keyframes mdFadeOut{ from{ opacity:1 } to{ opacity:0 } }
+  /* MD2 Scrim：32% 遮罩纯透明度，不逐帧卷积 */
+  @keyframes mdScrimIn{ from{ opacity:0 } to{ opacity:1 } }
+  @keyframes mdScrimOut{ from{ opacity:1 } to{ opacity:0 } }
+
+  /* 接入点 · 模态层：MD2 弹窗原地 Elevation Scale，不再按锚点四向冲入 */
+  .modal-mask.open > .modal{ animation:mdElevScaleIn var(--md-long) var(--md-decel) backwards }
+  .modal-mask.closing > .modal{ animation:mdElevScaleOut var(--md-short) var(--md-accel) forwards }
   .modal-mask.open::before, .modal-mask.closing::before{
     -webkit-backdrop-filter:blur(var(--lp-page-blur)); backdrop-filter:blur(var(--lp-page-blur));
   }
   .modal-mask.open::before{
-    opacity:1; animation:lpScrimIn var(--lp-in) var(--lp-ease) backwards;
+    opacity:1; animation:mdScrimIn var(--md-medium) var(--md-standard) backwards;
   }
   .modal-mask.closing{ pointer-events:none }
-  .modal-mask.closing::before{ opacity:0; animation:lpScrimOut var(--lp-out) var(--lp-ease) forwards }
+  .modal-mask.closing::before{ opacity:0; animation:mdScrimOut var(--md-short) var(--md-accel) forwards }
+
   /* 退场动画进行中撤销关闭：直接恢复当前位置，不再从屏幕外重播入场。
      限定 :not(.closing)，否则这次重开之后的正常退场也会被 animation:none 压住不播。 */
   .modal-mask.open.reop:not(.closing) > .modal{ animation:none !important; transform:none !important; filter:none !important }
