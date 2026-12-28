@@ -345,9 +345,9 @@
   .nav-primary.inactive .icon svg{ stroke:var(--cyan) }
   .nav-primary.inactive:active{ background:rgba(47,158,158,0.08) }
 
-  /* 导航 active 状态（回收站等次要导航） */
+  /* 导航 active 状态：点到哪个按钮，哪个字就变粗（与 Ardot 设计稿选中标粗方案一致） */
   .nav-active{
-    background:var(--tag-bg); color:var(--cyan);
+    background:var(--tag-bg); color:var(--cyan); font-weight:600;
   }
 
   /* 标签区域 */
@@ -1774,7 +1774,7 @@ function extractTags(content){
 }
 
 /* ---------- 状态 ---------- */
-var cards = [], view = 'all', activeTag = null, searchTerm = '', editingId = null, dirty = false;
+var cards = [], view = 'all', activeTag = null, searchTerm = '', editingId = null, dirty = false, navReviewActive = false;
 var tagSortMode = false;
 var tagSortOrder = loadTagOrder();
 function loadTagOrder(){ try{ return JSON.parse(localStorage.getItem('leaf_tag_order')||'[]'); }catch(e){ return []; } }
@@ -1800,20 +1800,24 @@ function visibleCards(){
 /* ---------- 导航状态管理（修复回收站切换 bug） ---------- */
 function updateNavState(){
   var navAll = $('navAll');
+  var navReview = $('navReview');
   var navTrash = $('navTrash');
 
   // 回收站只读：整页隐藏新建入口（顶部 composer / 手机 dock / FAB），见 CSS body.trash-view
   document.body.classList.toggle('trash-view', view === 'trash');
 
+  // 三个侧栏按钮互斥：点到哪个，哪个加粗（.nav-primary 或 .nav-active 均 font-weight:600）
+  navAll.classList.remove('inactive', 'nav-primary-active');
+  navReview.classList.remove('nav-active');
+  navTrash.classList.remove('nav-active');
   if(view === 'trash'){
-    // 回收站激活 → 全部 MEMO 退为非活跃态
     navAll.classList.add('inactive');
-    navAll.classList.remove('nav-primary-active');
     navTrash.classList.add('nav-active');
+  } else if(navReviewActive){
+    navAll.classList.add('inactive');
+    navReview.classList.add('nav-active');
   } else {
-    // 全部 MEMO 激活
-    navAll.classList.remove('inactive');
-    navTrash.classList.remove('nav-active');
+    navAll.classList.add('nav-primary-active');
   }
 
   // 同步 FAB 可见性（侧栏打开时隐藏）
@@ -3165,9 +3169,12 @@ function bind(){
   };
 
   // 侧栏导航（正确管理 active 状态）
-  $('navAll').onclick = function(){ view='all'; activeTag=null; updateNavState(); closeSidebarMobile(); refresh(); };
-  $('navReview').onclick = function(){ view='all'; activeTag=null; updateNavState(); closeSidebarMobile(); openReview(this); };
-  $('navTrash').onclick = function(){ view='trash'; activeTag=null; updateNavState(); closeSidebarMobile(); refresh(); };
+  $('navAll').onclick = function(){ navReviewActive=false; view='all'; activeTag=null; updateNavState(); closeSidebarMobile(); refresh(); };
+  $('navReview').onclick = function(){
+    if(reviewPool().length===0){ toast('还没有可回顾的 MEMO'); return; }
+    navReviewActive=true; view='all'; activeTag=null; updateNavState(); closeSidebarMobile(); openReview(this);
+  };
+  $('navTrash').onclick = function(){ navReviewActive=false; view='trash'; activeTag=null; updateNavState(); closeSidebarMobile(); refresh(); };
 
   // 搜索：顶栏图标仍是锚定浮层；侧栏改成真输入框，就地筛选（详见上方 .search-field 注释）
   var searchTimer, sideTimer;
