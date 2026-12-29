@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.10 | desktop-1.0.12 | mobile-1.0.6">
+<meta name="leaf-build" content="htmlcore-1.0.11 | desktop-1.0.13 | mobile-1.0.7">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -242,6 +242,7 @@
   .sidebar-footer-item.sidebar-about span{ opacity:.75 }
   .sidebar-footer-item.sidebar-about .about-version-lines{ display:flex; flex-direction:column; gap:3px; line-height:1.45 }
   #appVersionLine[hidden]{ display:none }
+  .app-version-link{ cursor:pointer } .app-version-link:hover{ color:var(--cyan) }
 
   /* 顶栏不再收起（2026-11-10 方案 B，见交接文档）：
      面板打开时顶栏留在原位、只随景深退到背景层（被 scrim 压暗 / 被 --sbp 推远），
@@ -1291,8 +1292,8 @@
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
         <div class="about-version-lines">
-          <span>Leaf. Version 1.0.10</span>
-          <span id="appVersionLine" hidden></span>
+          <span>Leaf. Version 1.0.11</span>
+          <span id="appVersionLine" class="app-version-link" title="点击检查更新" hidden></span>
         </div>
       </div>
     </div>
@@ -2786,7 +2787,7 @@ function importMarkdown(file){
 
 /* ---------- 提示 ---------- */
 var toastTimer;
-function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1600); }
+function toast(msg, ms){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, ms || 1600); }
 
 /* ---------- 侧栏：三端统一开关 + 手机贴左缘滑出 / 收起手势 ----------
    此前失灵的四个根因（均由真事件实证复现，见交接文档第 19 节）：
@@ -3488,7 +3489,8 @@ function bind(){
       else if(kind === 'png') exportImage();
     };
   });
-  // 应用内「检查更新」：仅手动点击时联网；按 APP 版本与 Web Core 版本分别判断
+
+  // 应用内「检查更新」：仅手动点击时联网；桌面 WebView2 / 移动端原生插件，Web 隐藏
   var leafIsDesktop = !!(window.chrome && window.chrome.webview);
   var leafIsAndroid = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if(!leafIsDesktop && !leafIsAndroid && $('setUpdateGroup')) $('setUpdateGroup').style.display = 'none';
@@ -3499,55 +3501,59 @@ function bind(){
     for(var i=0;i<3;i++){ if(x[i]!==y[i]) return x[i] - y[i]; }
     return 0;
   }
-  if(leafIsDesktop){
-    $('setCheckUpdate').onclick = function(){
+  function triggerLeafUpdate(){
+    if(leafIsDesktop){
       toast('正在检查更新…');
       window.chrome.webview.postMessage('checkUpdate');
-    };
-    window.chrome.webview.addEventListener('message', function(e){
-      try{
-        var d = JSON.parse(e.data);
-        if(d.type === 'updateLatest') toast('已是最新：' + d.version);
-        else if(d.type === 'updateReady') toast('已下载 ' + d.version + '，正在打开安装程序…');
-        else if(d.type === 'webcoreUpdated') toast('Web Core 已更新至 ' + d.version + '，无需重装应用');
-        else if(d.type === 'updateError') alert('检查更新失败：' + d.message);
-      }catch(err){}
-    });
-  }
-  else if(leafIsAndroid){
-    $('setCheckUpdate').onclick = function(){
+    }
+    else if(leafIsAndroid){
       toast('正在检查更新…');
       var mb = document.querySelector('meta[name="leaf-build"]') || { content:'' };
-      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.3'])[1];
-      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.6'])[1];
+      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.5'])[1];
+      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.9'])[1];
       fetch('https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest')
         .then(function(r){ if(!r.ok) throw new Error('仓库尚未发布正式 Release'); return r.json(); })
         .then(function(d){
           var asset = function(name){ return (d.assets || []).filter(function(a){ return a.name === name; })[0]; };
+          var assetApi = function(name){ var a = asset(name); return a ? 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + a.id : null; };
           var mf = asset('leaf-update.json');
           if(!mf) throw new Error('最新版本未附带版本清单');
-          var assetApi = function(name){ var a = asset(name); return a ? 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + a.id : null; };
-          return fetch(assetApi('leaf-update.json') || mf.browser_download_url, { headers: { Accept: 'application/octet-stream' } }).then(function(r){ return r.json(); }).then(function(m){
-            var needApp = cmpLeafVer(m.mobile, curApp) > 0;
-            var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
-            if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
-            var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
-              + (needCore ? 'Web Core ' + m.htmlcore : '');
-            if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
-            var apk = asset('Leaf-demo-debug.apk');
-            if(!apk) throw new Error('最新版本未附带 APK');
-            var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
-            if(plugin && plugin.downloadAndInstall){
-              return plugin.downloadAndInstall({ url: assetApi('Leaf-demo-debug.apk') || apk.browser_download_url })
-                .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
-            }
-            location.href = assetApi('Leaf-demo-debug.apk') || apk.browser_download_url;
-          });
+          return fetch(assetApi('leaf-update.json') || mf.browser_download_url, { headers: { Accept: 'application/octet-stream' } })
+            .then(function(r){ return r.json(); }).then(function(m){
+              var needApp = cmpLeafVer(m.mobile, curApp) > 0;
+              var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
+              if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
+              var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
+                + (needCore ? 'Web Core ' + m.htmlcore : '');
+              if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
+              var apk = asset('Leaf-demo-debug.apk');
+              if(!apk) throw new Error('最新版本未附带 APK');
+              var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
+              if(plugin && plugin.downloadAndInstall){
+                return plugin.downloadAndInstall({ url: assetApi('Leaf-demo-debug.apk') || apk.browser_download_url })
+                  .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
+              }
+              location.href = assetApi('Leaf-demo-debug.apk') || apk.browser_download_url;
+            });
         })
-        .catch(function(err){ alert('检查更新失败：' + err.message); });
-    };
+        .catch(function(err){
+          var msg = /timeout|canceled|failed to fetch|network/i.test(String(err.message)) ? '连接更新服务器超时，请检查网络后重试' : err.message;
+          toast('检查更新失败：' + msg, 5000);
+        });
+    }
   }
-
+  if($('setCheckUpdate')) $('setCheckUpdate').onclick = triggerLeafUpdate;
+  if(leafIsDesktop){
+    window.chrome.webview.addEventListener('message', function(e){
+      try{
+        var d = JSON.parse(e.data);
+        if(d.type === 'updateLatest') toast('已是最新：' + d.version, 3000);
+        else if(d.type === 'updateReady') toast('已下载 ' + d.version + '，正在打开安装程序…', 3000);
+        else if(d.type === 'webcoreUpdated') toast('Web Core 已更新至 ' + d.version + '，无需重装应用', 3000);
+        else if(d.type === 'updateError') toast('检查更新失败：' + d.message, 5000);
+      }catch(err){}
+    });
+  }
   bindShortcutUI();
   $('setAbout').onclick = function(){ openLayer('aboutMask', this); };
 
@@ -4114,6 +4120,7 @@ function showNativeAppVersion(platform, version){
   var el = $('appVersionLine');
   if(!el || !platform || !version) return;
   el.textContent = '应用版本 ' + version;
+  el.onclick = function(e){ e.stopPropagation(); e.preventDefault(); triggerLeafUpdate(); };
   el.hidden = false;
 }
 (function detectNativeAppVersion(){
