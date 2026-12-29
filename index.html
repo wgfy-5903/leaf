@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.14 | desktop-1.0.16 | mobile-1.0.10">
+<meta name="leaf-build" content="htmlcore-1.0.15 | desktop-1.0.16 | mobile-1.0.11">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1296,7 +1296,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.14</span>
+        <span>Leaf. Version 1.0.15</span>
       </div>
       <div class="sidebar-footer-item sidebar-app-version" id="appVersionRow" title="点击检查更新" hidden>
         <span id="appVersionLine"></span>
@@ -3514,8 +3514,8 @@ function bind(){
     else if(leafIsAndroid){
       toast('正在检查更新…');
       var mb = document.querySelector('meta[name="leaf-build"]') || { content:'' };
-      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.9'])[1];
-      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.13'])[1];
+      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.10'])[1];
+      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.14'])[1];
       var getJson = function(url){
         return fetch(url, { cache:'no-store' })
           .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -3526,17 +3526,17 @@ function bind(){
           });
       };
       var apiLatest = 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest';
-      // 优先 api.github.com -> browser_download_url 直链；失败回退固定直链
-      // 不使用 api.github.com/releases/assets/<id> + Accept:octet-stream（手机端会被重定向到 HTML 页）
+      var apiAsset = function(id){ return 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + id; };
+      // 清单走 API 资产接口（不带 Accept -> application/json，实测稳定 200）；直链仅作回退
       var tryManifest = function(){
         return getJson(apiLatest).then(function(d){
-          var a = (d.assets || []).filter(function(x){ return x.name === 'leaf-update.json'; })[0];
-          if(!a) throw new Error('最新版本未附带版本清单');
-          return getJson(a.browser_download_url).then(function(m){
-            m.__assets = d.assets; return m;
-          });
+          var list = d.assets || [];
+          var mf = list.filter(function(x){ return x.name === 'leaf-update.json'; })[0];
+          if(!mf) throw new Error('最新版本未附带版本清单');
+          return getJson(apiAsset(mf.id)).then(function(m){ m.__assets = list; return m; })
+            .catch(function(){ return getJson(mf.browser_download_url).then(function(m){ m.__assets = list; return m; }); });
         }).catch(function(){
-          return getJson('https://github.com/wgfy-5903/Leaf-app/releases/download/desktop-v1.0.16/leaf-update.json')
+          return getJson('https://github.com/wgfy-5903/Leaf-app/releases/download/mobile-v1.0.10/leaf-update.json')
             .then(function(m){ m.__assets = null; return m; });
         });
       };
@@ -3552,9 +3552,11 @@ function bind(){
             + (needCore ? 'Web Core ' + m.htmlcore : '');
           if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
           var apk = asset('Leaf-demo-debug.apk');
-          var apkUrl = apk ? apk.browser_download_url
-            : 'https://github.com/wgfy-5903/Leaf-app/releases/download/' + (m.releaseTag || 'desktop-v1.0.16') + '/Leaf-demo-debug.apk';
+          if(!apk) throw new Error('最新版本未附带 APK');
+          // 原生 DownloadManager 请求 API 资产时带 Accept:octet-stream 才能拿到 APK 二进制；
+          // 降级到系统浏览器则必须用 browser_download_url（否则会下到 JSON 元数据）
           var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
+          var apkUrl = (plugin && plugin.downloadAndInstall) ? apiAsset(apk.id) : apk.browser_download_url;
           if(plugin && plugin.downloadAndInstall){
             return plugin.downloadAndInstall({ url: apkUrl })
               .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
