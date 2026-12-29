@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.4 | desktop-1.0.3 | mobile-1.0.1">
+<meta name="leaf-build" content="htmlcore-1.0.5 | desktop-1.0.4 | mobile-1.0.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1282,7 +1282,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.4</span>
+        <span>Leaf. Version 1.0.5</span>
       </div>
     </div>
   </aside>
@@ -1438,6 +1438,14 @@
       </div>
     </div>
 
+    <div class="settings-group" id="setUpdateGroup">
+      <div class="settings-item" id="setCheckUpdate" title="手动检查桌面端新版本">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49,15A9,9,0,1,1,5.64,5.64L3,8"/><polyline points="3,3 3,8 8,8"/></svg></span>
+        检查更新
+        <span style="margin-left:auto;font-size:11px;color:var(--muted)">Desktop</span>
+      </div>
+      <div class="io-hint" style="padding-left:2px">仅点击时联网，不后台自动检查或安装</div>
+    </div>
     <div class="settings-divider"></div>
 
     <div class="settings-group">
@@ -3444,6 +3452,23 @@ function bind(){
       else if(kind === 'png') exportImage();
     };
   });
+  // 桌面端「检查更新」：仅手动点击时联网，Web / PWA / APK 隐藏该入口
+  var leafIsDesktop = !!(window.chrome && window.chrome.webview);
+  if(!leafIsDesktop && $('setUpdateGroup')) $('setUpdateGroup').style.display = 'none';
+  if(leafIsDesktop){
+    $('setCheckUpdate').onclick = function(){
+      toast('正在检查更新…');
+      window.chrome.webview.postMessage('checkUpdate');
+    };
+    window.chrome.webview.addEventListener('message', function(e){
+      try{
+        var d = JSON.parse(e.data);
+        if(d.type === 'updateLatest') toast('已是最新版本 Desktop ' + d.version);
+        else if(d.type === 'updateReady') toast('已下载 Desktop ' + d.version + '，正在打开安装程序…');
+        else if(d.type === 'updateError') alert('检查更新失败：' + d.message);
+      }catch(err){}
+    });
+  }
   $('setAbout').onclick = function(){ openLayer('aboutMask', this); };
 
   // 关于页
