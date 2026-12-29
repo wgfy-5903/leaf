@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.5 | desktop-1.0.8 | mobile-1.0.2">
+<meta name="leaf-build" content="htmlcore-1.0.6 | desktop-1.0.9 | mobile-1.0.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -703,6 +703,12 @@
   .io-hint{ font-size:11px; color:var(--muted); line-height:1.65 }
   .io-status{ font-size:11.5px; color:var(--cyan); line-height:1.6 }
   .io-status:empty{ display:none }
+  .short-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line) }
+  .short-row:last-child{ border-bottom:0 }
+  .short-label{ font-size:12.5px; color:var(--ink) }
+  .short-key{ min-width:92px; padding:4px 9px; border-radius:var(--r-xs); border:1px solid var(--line); background:var(--surface); color:var(--cyan); cursor:pointer; font-size:11.5px; text-align:center }
+  .short-key.recording{ border-color:var(--cyan); background:var(--tag-bg) }
+  .modal .short-reset{ margin-top:8px; width:100%; justify-content:center; font-size:12px; padding:6px 10px }
 
   .review-modal{ width:92%; max-width:420px }
   .about-modal{ width:92%; max-width:420px }
@@ -1282,7 +1288,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.5</span>
+        <span>Leaf. Version 1.0.6</span>
       </div>
     </div>
   </aside>
@@ -1438,11 +1444,23 @@
       </div>
     </div>
 
+    <div class="settings-group">
+      <div class="settings-item io-toggle" id="setShortcutToggle" role="button" tabindex="0" aria-expanded="false" title="快捷键设置">
+        <span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/></svg></span>
+        快捷键
+        <span class="io-caret" style="margin-left:auto">▸</span>
+      </div>
+      <div class="io-panel" id="shortcutPanel" hidden>
+        <div class="io-hint">点键帽录入新组合；Backspace 清除，Esc 取消。修改立即生效并保存在本机。</div>
+        <div id="shortcutList"></div>
+        <button type="button" class="short-reset" id="shortcutReset">恢复默认</button>
+      </div>
+    </div>
     <div class="settings-group" id="setUpdateGroup">
       <div class="settings-item" id="setCheckUpdate" title="手动检查桌面端新版本">
-        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49,15A9,9,0,1,1,5.64,5.64L3,8"/><polyline points="3,3 3,8 8,8"/></svg></span>
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></span>
         检查更新
-        <span style="margin-left:auto;font-size:11px;color:var(--muted)">Desktop</span>
+        <span id="setUpdateTag" style="margin-left:auto;font-size:11px;color:var(--muted)">Desktop</span>
       </div>
       <div class="io-hint" style="padding-left:2px">仅点击时联网，不后台自动检查或安装</div>
     </div>
@@ -3211,26 +3229,28 @@ function bind(){
   $('fmtImg').onclick = function(){ $('edImgInput').click(); };
   updateMdState();
 
-  // 键盘快捷键
+  // 键盘快捷键（设置里可自定义；清空即禁用该动作）
   document.addEventListener('keydown', function(e){
     if($('editor').classList.contains('open')){
-      if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); saveCard(); }
-      else if(e.key==='Escape'){ e.preventDefault(); closeEditor(); }
+      if(matchShortcut(e, shortcuts.save)){ e.preventDefault(); saveCard(); }
+      else if(matchShortcut(e, shortcuts.close)){ e.preventDefault(); closeEditor(); }
       return;
     }
+    if(recordingShortcut) return;
+    var activeId = Object.keys(shortcuts).filter(function(k){
+      return ['sidebar','new','bold','italic','heading','list'].indexOf(k) >= 0 && matchShortcut(e, shortcuts[k]);
+    })[0];
+    if(activeId && runCustomShortcut(activeId, e)) return;
     var ae = document.activeElement;
-    // Ctrl/⌘ K：随处唤起搜索浮层（锚在顶栏图标）；输入框里也拦，避免浏览器抢焦点
-    if((e.ctrlKey||e.metaKey) && (e.key === 'k' || e.key === 'K')){
-      e.preventDefault();
-      openSearch($('headerSearch'));
-      return;
+    if(matchShortcut(e, shortcuts.search)){
+      e.preventDefault(); openSearch($('headerSearch')); return;
     }
-    if((e.ctrlKey||e.metaKey) && e.key==='Enter'){
+    if(matchShortcut(e, shortcuts.save)){
       if(ae === $('cpInput')){ e.preventDefault(); submitComposer(); return; }
       if(ae === $('qiInput')){ e.preventDefault(); submitQuick(); return; }
       if(inlineCardId && ae && ae.classList.contains('il-input')){ e.preventDefault(); saveInline(); return; }
     }
-    if(e.key==='Escape'){
+    if(matchShortcut(e, shortcuts.close)){
       if($('searchPop').classList.contains('open')){ e.preventDefault(); closeSearch(); return; }
       if(inlineCardId){ e.preventDefault(); closeInlineEditor(); return; }
       if($('quickInput').classList.contains('expanded')){ e.preventDefault(); collapseQuick(); return; }
@@ -3452,9 +3472,11 @@ function bind(){
       else if(kind === 'png') exportImage();
     };
   });
-  // 桌面端「检查更新」：仅手动点击时联网，Web / PWA / APK 隐藏该入口
+  // 应用内「检查更新」：仅手动点击时联网；桌面走 WebView2 宿主，移动端走原生插件，Web 隐藏
   var leafIsDesktop = !!(window.chrome && window.chrome.webview);
-  if(!leafIsDesktop && $('setUpdateGroup')) $('setUpdateGroup').style.display = 'none';
+  var leafIsAndroid = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if(!leafIsDesktop && !leafIsAndroid && $('setUpdateGroup')) $('setUpdateGroup').style.display = 'none';
+  if($('setUpdateTag')) $('setUpdateTag').textContent = leafIsAndroid && !leafIsDesktop ? 'Mobile' : 'Desktop';
   if(leafIsDesktop){
     $('setCheckUpdate').onclick = function(){
       toast('正在检查更新…');
@@ -3469,6 +3491,33 @@ function bind(){
       }catch(err){}
     });
   }
+  else if(leafIsAndroid){
+    $('setCheckUpdate').onclick = function(){
+      toast('正在检查更新…');
+      fetch('https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest')
+        .then(function(r){ if(!r.ok) throw new Error('仓库尚未发布正式 Release'); return r.json(); })
+        .then(function(d){
+          var m = /(\d+)\.(\d+)\.(\d+)/.exec(d.tag_name || '');
+          var latest = m ? (m[1]+'.'+m[2]+'.'+m[3]) : '';
+          var mb = document.querySelector('meta[name="leaf-build"]');
+          var cur = ((mb && mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.2'])[1];
+          function ver(a){ return a.split('.').map(Number); }
+          function cmp(a,b){ var x=ver(a), y=ver(b); for(var i=0;i<3;i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return 0; }
+          if(!latest || cmp(latest, cur) <= 0){ toast('已是最新版本 Mobile ' + cur); return; }
+          var asset = (d.assets || []).filter(function(a){ return a.name === 'Leaf-demo-debug.apk'; })[0];
+          if(!asset) throw new Error('最新版本未附带 APK');
+          if(!confirm('发现 Mobile ' + latest + '，是否下载并安装？')) return;
+          var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
+          if(plugin && plugin.downloadAndInstall){
+            plugin.downloadAndInstall({ url: asset.browser_download_url })
+              .then(function(){ toast('已开始下载，完成后请点通知栏安装'); })
+              .catch(function(){ location.href = asset.browser_download_url; });
+          } else location.href = asset.browser_download_url;
+        })
+        .catch(function(err){ alert('检查更新失败：' + err.message); });
+    };
+  }
+  bindShortcutUI();
   $('setAbout').onclick = function(){ openLayer('aboutMask', this); };
 
   // 关于页
@@ -3900,6 +3949,132 @@ function ioExportZIP(){
   entries.push(['README.md', '# Leaf. 全量备份\n\nMEMO 数量：' + list.length + '\n\n`leaf-backup.json` 为完整数据（含标签、时间、置顶状态），`memo/` 为每条 MEMO 的 Markdown 原文。\n']);
   triggerDownload(new Blob([ioZipStore(entries)], {type:'application/zip'}), 'leaf-backup-'+Date.now()+'.zip');
   toast('已导出 ZIP 全量包');
+}
+
+
+/* ---------- 可自定义快捷键（三端共用、localStorage 本地保存） ---------- */
+var SHORTCUT_DEFS = [
+  { id:'search',   label:'唤起搜索',       def:'Mod+K' },
+  { id:'save',     label:'保存 / 提交',     def:'Mod+Enter' },
+  { id:'sidebar',  label:'收起 / 展开侧栏', def:'Mod+\\' },
+  { id:'new',      label:'新建 MEMO',      def:'Mod+N' },
+  { id:'bold',     label:'粗体',           def:'Mod+B' },
+  { id:'italic',   label:'斜体',           def:'Mod+I' },
+  { id:'heading',  label:'标题',           def:'Mod+Shift+H' },
+  { id:'list',     label:'列表',           def:'Mod+Shift+L' },
+  { id:'close',    label:'关闭 / 取消',     def:'Escape' }
+];
+var SHORTCUT_KEY = 'leaf.shortcuts';
+function defaultShortcuts(){
+  var m = {}; SHORTCUT_DEFS.forEach(function(d){ m[d.id] = d.def; }); return m;
+}
+function loadShortcuts(){
+  var m = defaultShortcuts();
+  try{
+    var saved = JSON.parse(localStorage.getItem(SHORTCUT_KEY) || '{}');
+    Object.keys(saved).forEach(function(k){ if(k in m) m[k] = saved[k]; });
+  }catch(e){}
+  return m;
+}
+var shortcuts = loadShortcuts();
+function persistShortcuts(){
+  try{ localStorage.setItem(SHORTCUT_KEY, JSON.stringify(shortcuts)); }catch(e){}
+}
+function eventToCombo(e){
+  if(e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return null;
+  var p = [];
+  if(e.ctrlKey || e.metaKey) p.push('Mod');
+  if(e.shiftKey) p.push('Shift');
+  if(e.altKey) p.push('Alt');
+  var k = e.key === ' ' ? 'Space' : (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  p.push(k);
+  return p.join('+');
+}
+function matchShortcut(e, combo){
+  if(!combo) return false;
+  var p = combo.split('+'), key = p[p.length - 1], mods = p.slice(0, -1);
+  if((e.ctrlKey || e.metaKey) !== (mods.indexOf('Mod') >= 0)) return false;
+  if(e.shiftKey !== (mods.indexOf('Shift') >= 0)) return false;
+  if(e.altKey !== (mods.indexOf('Alt') >= 0)) return false;
+  var k = e.key === ' ' ? 'Space' : (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  return k === key;
+}
+function activeFormatTarget(){
+  var ae = document.activeElement;
+  if(ae && (ae.id === 'edInput' || ae.id === 'cpInput' || ae.id === 'qiInput' ||
+            (ae.classList && ae.classList.contains('il-input')))) return ae;
+  return ($('editor') && $('editor').classList.contains('open')) ? $('edInput') : $('cpInput');
+}
+function runCustomShortcut(id, e){
+  if(id === 'sidebar'){
+    e.preventDefault();
+    if(window.innerWidth <= 820) toggleSidebar(); else toggleSidebarCollapsed();
+    return true;
+  }
+  if(id === 'new'){
+    e.preventDefault();
+    if(window.innerWidth <= 820){ $('quickInput').classList.add('expanded'); $('qiInput').focus(); }
+    else $('cpInput').focus();
+    return true;
+  }
+  if(id === 'bold' || id === 'italic' || id === 'heading' || id === 'list'){
+    var ta = activeFormatTarget();
+    if(!ta) return false;
+    e.preventDefault();
+    if(id === 'bold') toggleSelectionWrap(ta, '**');
+    else if(id === 'italic') toggleSelectionWrap(ta, '*');
+    else if(id === 'heading') insertAtCursor(ta, '# ');
+    else insertAtCursor(ta, '\n- ');
+    return true;
+  }
+  return false;
+}
+var recordingShortcut = null;
+function renderShortcuts(){
+  var box = $('shortcutList');
+  if(!box) return;
+  box.innerHTML = SHORTCUT_DEFS.map(function(d){
+    var val = shortcuts[d.id] || '未设置';
+    return '<div class="short-row"><span class="short-label">' + d.label + '</span>'
+      + '<button type="button" class="short-key' + (recordingShortcut === d.id ? ' recording' : '')
+      + '" data-short-id="' + d.id + '">' + (recordingShortcut === d.id ? '请按键…' : val) + '</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('[data-short-id]'), function(btn){
+    btn.onclick = function(){ recordingShortcut = btn.getAttribute('data-short-id'); renderShortcuts(); };
+  });
+}
+// capture 阶段优先截获录入，避免触发应用自身快捷键
+document.addEventListener('keydown', function(e){
+  if(!recordingShortcut) return;
+  e.preventDefault(); e.stopPropagation();
+  if(e.key === 'Escape'){ recordingShortcut = null; renderShortcuts(); return; }
+  if(e.key === 'Backspace' || e.key === 'Delete'){
+    shortcuts[recordingShortcut] = ''; persistShortcuts();
+    recordingShortcut = null; renderShortcuts(); toast('已清除快捷键'); return;
+  }
+  var combo = eventToCombo(e);
+  if(!combo) return;
+  var conflict = SHORTCUT_DEFS.filter(function(d){ return d.id !== recordingShortcut && shortcuts[d.id] === combo; })[0];
+  if(conflict){ toast('与「' + conflict.label + '」冲突'); return; }
+  shortcuts[recordingShortcut] = combo; persistShortcuts();
+  recordingShortcut = null; renderShortcuts(); toast('快捷键已保存');
+}, true);
+function bindShortcutUI(){
+  var t = $('setShortcutToggle'), p = $('shortcutPanel');
+  if(!t || !p) return;
+  t.onclick = function(){
+    var open = p.hidden;
+    p.hidden = !open; t.classList.toggle('open', open);
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open) renderShortcuts();
+  };
+  t.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); this.click(); } };
+  $('shortcutReset').onclick = function(){
+    try{ localStorage.removeItem(SHORTCUT_KEY); }catch(e){}
+    shortcuts = defaultShortcuts(); recordingShortcut = null;
+    renderShortcuts(); toast('已恢复默认快捷键');
+  };
+  renderShortcuts();
 }
 
 
