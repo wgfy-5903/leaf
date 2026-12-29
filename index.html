@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.7 | desktop-1.0.10 | mobile-1.0.4">
+<meta name="leaf-build" content="htmlcore-1.0.8 | desktop-1.0.10 | mobile-1.0.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1288,7 +1288,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.7</span>
+        <span>Leaf. Version 1.0.8</span>
       </div>
     </div>
   </aside>
@@ -1994,7 +1994,9 @@ function renderList(){
     return;
   }
   wrap.innerHTML = list.map(function(c){
-    var preview = renderContent(c.content);
+    // 行首 #标签 已在上方 .tag-pill 展示，展示层剥离避免重复；编辑与导出仍保留原文
+    var displayContent = c.content.replace(/^\s*(?:#[\p{L}\p{N}_\u4e00-\u9fa5]+\s+)+/u, '');
+    var preview = renderContent(displayContent);
     var tags = c.tags.map(function(t){ return '<span class="tag-pill">#'+escapeHtml(t)+'</span>'; }).join('');
     var isLong = c.content.length > 200;
     var acts = view==='trash'
