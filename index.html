@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.9 | desktop-1.0.11 | mobile-1.0.5">
+<meta name="leaf-build" content="htmlcore-1.0.10 | desktop-1.0.12 | mobile-1.0.6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1291,7 +1291,7 @@
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
         <div class="about-version-lines">
-          <span>Leaf. Version 1.0.9</span>
+          <span>Leaf. Version 1.0.10</span>
           <span id="appVersionLine" hidden></span>
         </div>
       </div>
@@ -3526,7 +3526,8 @@ function bind(){
           var asset = function(name){ return (d.assets || []).filter(function(a){ return a.name === name; })[0]; };
           var mf = asset('leaf-update.json');
           if(!mf) throw new Error('最新版本未附带版本清单');
-          return fetch(mf.browser_download_url).then(function(r){ return r.json(); }).then(function(m){
+          var assetApi = function(name){ var a = asset(name); return a ? 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + a.id : null; };
+          return fetch(assetApi('leaf-update.json') || mf.browser_download_url, { headers: { Accept: 'application/octet-stream' } }).then(function(r){ return r.json(); }).then(function(m){
             var needApp = cmpLeafVer(m.mobile, curApp) > 0;
             var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
             if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
@@ -3537,10 +3538,10 @@ function bind(){
             if(!apk) throw new Error('最新版本未附带 APK');
             var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
             if(plugin && plugin.downloadAndInstall){
-              return plugin.downloadAndInstall({ url: apk.browser_download_url })
+              return plugin.downloadAndInstall({ url: assetApi('Leaf-demo-debug.apk') || apk.browser_download_url })
                 .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
             }
-            location.href = apk.browser_download_url;
+            location.href = assetApi('Leaf-demo-debug.apk') || apk.browser_download_url;
           });
         })
         .catch(function(err){ alert('检查更新失败：' + err.message); });
