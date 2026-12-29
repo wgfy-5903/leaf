@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.13 | desktop-1.0.16 | mobile-1.0.9">
+<meta name="leaf-build" content="htmlcore-1.0.14 | desktop-1.0.16 | mobile-1.0.10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1296,7 +1296,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.13</span>
+        <span>Leaf. Version 1.0.14</span>
       </div>
       <div class="sidebar-footer-item sidebar-app-version" id="appVersionRow" title="点击检查更新" hidden>
         <span id="appVersionLine"></span>
@@ -3514,38 +3514,60 @@ function bind(){
     else if(leafIsAndroid){
       toast('正在检查更新…');
       var mb = document.querySelector('meta[name="leaf-build"]') || { content:'' };
-      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.5'])[1];
-      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.9'])[1];
-      fetch('https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest')
-        .then(function(r){ if(!r.ok) throw new Error('仓库尚未发布正式 Release'); return r.json(); })
-        .then(function(d){
-          var asset = function(name){ return (d.assets || []).filter(function(a){ return a.name === name; })[0]; };
-          var assetApi = function(name){ var a = asset(name); return a ? 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + a.id : null; };
-          var mf = asset('leaf-update.json');
-          if(!mf) throw new Error('最新版本未附带版本清单');
-          return fetch(assetApi('leaf-update.json') || mf.browser_download_url, { headers: { Accept: 'application/octet-stream' } })
-            .then(function(r){ return r.json(); }).then(function(m){
-              var needApp = cmpLeafVer(m.mobile, curApp) > 0;
-              var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
-              if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
-              var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
-                + (needCore ? 'Web Core ' + m.htmlcore : '');
-              if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
-              var apk = asset('Leaf-demo-debug.apk');
-              if(!apk) throw new Error('最新版本未附带 APK');
-              var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
-              if(plugin && plugin.downloadAndInstall){
-                return plugin.downloadAndInstall({ url: assetApi('Leaf-demo-debug.apk') || apk.browser_download_url })
-                  .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
-              }
-              location.href = assetApi('Leaf-demo-debug.apk') || apk.browser_download_url;
-            });
-        })
-        .catch(function(err){
-          var msg = /timeout|canceled|failed to fetch|network/i.test(String(err.message)) ? '连接更新服务器超时，请检查网络后重试' : err.message;
-          toast('检查更新失败：' + msg, 5000);
+      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.9'])[1];
+      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.13'])[1];
+      var getJson = function(url){
+        return fetch(url, { cache:'no-store' })
+          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+          .then(function(t){
+            t = String(t || '').trim();
+            if(t.charAt(0) !== '{') throw new Error('服务器返回非 JSON 页面');
+            return JSON.parse(t);
+          });
+      };
+      var apiLatest = 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest';
+      // 优先 api.github.com -> browser_download_url 直链；失败回退固定直链
+      // 不使用 api.github.com/releases/assets/<id> + Accept:octet-stream（手机端会被重定向到 HTML 页）
+      var tryManifest = function(){
+        return getJson(apiLatest).then(function(d){
+          var a = (d.assets || []).filter(function(x){ return x.name === 'leaf-update.json'; })[0];
+          if(!a) throw new Error('最新版本未附带版本清单');
+          return getJson(a.browser_download_url).then(function(m){
+            m.__assets = d.assets; return m;
+          });
+        }).catch(function(){
+          return getJson('https://github.com/wgfy-5903/Leaf-app/releases/download/desktop-v1.0.16/leaf-update.json')
+            .then(function(m){ m.__assets = null; return m; });
         });
+      };
+      tryManifest().then(function(m){
+        var getAssets = m.__assets ? Promise.resolve(m.__assets)
+          : getJson(apiLatest).then(function(d){ return d.assets || []; }).catch(function(){ return []; });
+        return getAssets.then(function(list){
+          var asset = function(n){ return (list || []).filter(function(a){ return a.name === n; })[0]; };
+          var needApp = cmpLeafVer(m.mobile, curApp) > 0;
+          var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
+          if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
+          var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
+            + (needCore ? 'Web Core ' + m.htmlcore : '');
+          if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
+          var apk = asset('Leaf-demo-debug.apk');
+          var apkUrl = apk ? apk.browser_download_url
+            : 'https://github.com/wgfy-5903/Leaf-app/releases/download/' + (m.releaseTag || 'desktop-v1.0.16') + '/Leaf-demo-debug.apk';
+          var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
+          if(plugin && plugin.downloadAndInstall){
+            return plugin.downloadAndInstall({ url: apkUrl })
+              .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
+          }
+          location.href = apkUrl;
+        });
+      }).catch(function(err){
+        var msg = /timeout|canceled|failed to fetch|network|HTTP/i.test(String(err.message))
+          ? '连接更新服务器失败，请检查网络后重试' : String(err.message);
+        toast('检查更新失败：' + msg, 5000);
+      });
     }
+
   }
   if($('setCheckUpdate')) $('setCheckUpdate').onclick = triggerLeafUpdate;
   window.triggerLeafUpdate = triggerLeafUpdate;
