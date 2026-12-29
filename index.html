@@ -3529,11 +3529,12 @@ function bind(){
             return JSON.parse(t);
           });
       };
-      // 多源顺序尝试：国内 CDN 优先，其次 GitHub API，最后直链；任一源返回 JSON 即成功
+      // 一律走 Latest 语义抓最新版清单，绝不写死某个发版 tag 的静态快照
+      // （快照被 CDN 缓存 7 天，旧包会永远读到自己的旧清单、误报「已是最新」）
       var manifestSources = [
-        { tag:'CDN', url:'https://fastly.jsdelivr.net/gh/wgfy-5903/Leaf-app@desktop-v1.0.20/releases/leaf-update.json' },
-        { tag:'API', url:apiBase + '/latest', isLatest:true },
-        { tag:'直链', url:'https://github.com/wgfy-5903/Leaf-app/releases/download/mobile-v1.0.11/leaf-update.json' }
+        { tag:'API-Latest', url:apiBase + '/latest', isLatest:true },
+        { tag:'Latest直链', url:'https://github.com/wgfy-5903/Leaf-app/releases/latest/download/leaf-update.json' },
+        { tag:'CDN兜底', url:'https://fastly.jsdelivr.net/gh/wgfy-5903/Leaf-app@desktop-v1.0.20/releases/leaf-update.json' }
       ];
       var tryManifest = function(idx, errs){
         if(idx >= manifestSources.length){
