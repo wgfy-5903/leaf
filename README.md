@@ -77,6 +77,18 @@ leaf 不是为了让“老设备也能用”而建的。是为了那些还愿意
 
 ---
 
+**路线图**
+
+☑ 老设备单文件轻量化适配
+
+☑ Markdown 解析引擎完善
+
+☑ 本地数据导入导出（多格式统一入口）
+
+☑ 快捷键与本地偏好持久化
+
+---
+
 **许可证**
 
 本项目基于 Apache License 2.0 开源。
@@ -163,6 +175,18 @@ But that's what people who treat devices as "tools" say.
 People who treat devices as "objects" don't think that way. An object isn't replaced because it's worn out — it's kept because it still means something to you.
 
 leaf isn't built to "make old devices usable again." It's built for the people who still want to use them — the ones who still want to write on an old screen, still want to hit return on an old keyboard, still want to see it light up one more time.
+
+---
+
+**Roadmap**
+
+☑ Lightweight single-file adaptation for older devices
+
+☑ Improve Markdown parsing engine
+
+☑ Unified multi-format local data import / export
+
+☑ Customizable shortcuts and local preference persistence
 
 ---
 
