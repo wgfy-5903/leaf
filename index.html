@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.3 | desktop-1.0.2 | mobile-1.0.1">
+<meta name="leaf-build" content="htmlcore-1.0.4 | desktop-1.0.3 | mobile-1.0.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -689,6 +689,20 @@
   .settings-item.active .icon{ color:var(--cyan) }
   .settings-item.active .opt-check{ opacity:1 !important }
   .settings-divider{ height:1px; background:var(--line); margin:8px 0 }
+  .io-toggle{ justify-content:flex-start }
+  .io-toggle .io-caret{ transition:transform var(--d2) var(--md-standard); font-size:12px; color:var(--muted) }
+  .io-toggle.open .io-caret{ transform:rotate(90deg) }
+  .io-panel{ margin-top:10px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:16px }
+  .io-panel[hidden]{ display:none }
+  .io-block{ display:flex; flex-direction:column; gap:8px }
+  .modal .io-primary{ width:100%; padding:9px 14px; border-radius:var(--r-sm); border:1px solid var(--cyan); background:var(--cyan); color:var(--paper); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; gap:7px }
+  .io-primary:active{ opacity:.85 }
+  .io-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:7px }
+  .modal .io-grid button{ padding:8px 10px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; font-size:12.5px; text-align:left; display:flex; align-items:center; gap:6px }
+  .modal .io-grid button:active{ background:var(--paper-2) }
+  .io-hint{ font-size:11px; color:var(--muted); line-height:1.65 }
+  .io-status{ font-size:11.5px; color:var(--cyan); line-height:1.6 }
+  .io-status:empty{ display:none }
 
   .review-modal{ width:92%; max-width:420px }
   .about-modal{ width:92%; max-width:420px }
@@ -1268,7 +1282,7 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <span>Leaf. Version 1.0.3</span>
+        <span>Leaf. Version 1.0.4</span>
       </div>
     </div>
   </aside>
@@ -1396,38 +1410,31 @@
       </div>
     </div>
     <div class="settings-group">
-      <div class="settings-group-title">导出</div>
-      <div class="settings-item" id="setPdf">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2,0,0,0,4,4V20a2,2,0,0,0,2,2H18a2,2,0,0,0,2-2V8Z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-        导出 PDF
+      <div class="settings-item io-toggle" id="setIOToggle" role="button" tabindex="0" aria-expanded="false" title="导入或导出">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17,1 21,5 17,9"/><line x1="21" y1="5" x2="3" y2="5"/><polyline points="7,23 3,19 7,15"/><line x1="3" y1="19" x2="21" y2="19"/></svg></span>
+        导入或导出
+        <span class="io-caret" style="margin-left:auto">▸</span>
       </div>
-      <div class="settings-item" id="setDocx">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2,0,0,0,4,4V20a2,2,0,0,0,2,2H18a2,2,0,0,0,2-2V8Z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></span>
-        导出 Word
-      </div>
-      <div class="settings-item" id="setPng">
-        <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></span>
-        导出 图片
-      </div>
-      <div class="settings-item" id="setJson">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M21,8v13H3V8"/><path d="M23,3l-9,9"/><rect x="12" y="3" width="8" height="8" rx="1"/></svg></span>
-        导出 JSON
-      </div>
-      <div class="settings-item" id="setMdExport">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2,0,0,0,4,4V20a2,2,0,0,0,2,2H18a2,2,0,0,0,2-2V8Z"/><polyline points="14,2 14,8 20,8"/><line x1="8.5" y1="12" x2="8.5" y2="16"/><line x1="8.5" y1="12" x2="10.5" y2="16"/><line x1="13.5" y1="12" x2="16" y2="16"/></svg></span>
-        导出 Markdown
-      </div>
-    </div>
-
-    <div class="settings-group">
-      <div class="settings-group-title">导入</div>
-      <div class="settings-item" id="setImport">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M21,15v4a2,2,0,0,1-2,2H5a2,2,0,0,1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
-        导入 JSON
-      </div>
-      <div class="settings-item" id="setMdImport">
-        <span class="icon"><svg viewBox="0 0 24 24"><path d="M21,15v4a2,2,0,0,1-2,2H5a2,2,0,0,1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/><line x1="8.5" y1="11" x2="10.5" y2="15"/><line x1="13.5" y1="11" x2="16" y2="15"/></svg></span>
-        导入 Markdown
+      <div class="io-panel" id="ioPanel" hidden>
+        <div class="io-block">
+          <div class="settings-group-title">导入</div>
+          <button type="button" class="io-primary" id="ioImportBtn">选择文件导入</button>
+          <div class="io-hint">支持 JSON · Markdown · TXT · CSV · ZIP · Word(.docx) · PDF · 印象笔记(.enex) · HTML；兼容 flomo / Notion / Obsidian / Bear 等导出包，可多选。</div>
+          <div class="io-status" id="ioImportStatus"></div>
+          <input type="file" id="ioFileInput" multiple hidden accept=".json,.md,.markdown,.txt,.csv,.zip,.docx,.pdf,.enex,.xml,.html,.htm,.emlx">
+        </div>
+        <div class="io-block">
+          <div class="settings-group-title">导出</div>
+          <div class="io-grid">
+            <button type="button" data-io-export="json">JSON 备份</button>
+            <button type="button" data-io-export="md">Markdown</button>
+            <button type="button" data-io-export="csv">CSV（flomo 兼容）</button>
+            <button type="button" data-io-export="zip">ZIP 全量包</button>
+            <button type="button" data-io-export="docx">Word (.docx)</button>
+            <button type="button" data-io-export="pdf">PDF 打印</button>
+            <button type="button" data-io-export="png">长图 PNG</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2633,14 +2640,14 @@ function exportDocx(){
   function zipFile(path, content){
     var data = typeof content === 'string' ? enc.encode(content) : content;
     var name = enc.encode(path), sum = crc(data);
-    var lh = new DataView(new ArrayBuffer(30+name.length));
+    var lh = new DataView(new ArrayBuffer(30));
     lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0,true); lh.setUint16(8,0,true); lh.setUint16(10,0,true); lh.setUint16(12,0,true);
     lh.setUint32(14,sum,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
     var lhB = new Uint8Array(lh.buffer), rec = new Uint8Array(lhB.length+name.length+data.length);
     rec.set(lhB,0); rec.set(name,lhB.length); rec.set(data,lhB.length+name.length);
-    var ch = new DataView(new ArrayBuffer(46+name.length));
+    var ch = new DataView(new ArrayBuffer(46));
     ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0,true); ch.setUint16(10,0,true); ch.setUint16(12,0,true);
-    ch.setUint32(14,sum,true); ch.setUint32(18,data.length,true); ch.setUint32(22,data.length,true); ch.setUint16(26,name.length,true); ch.setUint16(28,0,true);
+    ch.setUint32(14,sum,true); ch.setUint32(18,data.length,true); ch.setUint32(22,data.length,true); ch.setUint16(28,name.length,true); ch.setUint16(30,0,true); ch.setUint16(32,0,true);
     ch.setUint16(38,0,true);
     var chB = new Uint8Array(ch.buffer), chRec = new Uint8Array(chB.length+name.length); chRec.set(chB,0); chRec.set(name,chB.length);
     return { rec: rec, chRec: chRec, size: rec.length };
@@ -3415,13 +3422,28 @@ function bind(){
   $('sideAboutBtn').onclick = function(){ openLayer('aboutMask', this); closeSidebarMobile(); };
   $('settingsClose').onclick = function(){ closeSettings(); };
   $('settingsMask').onclick = function(e){ if(e.target===$('settingsMask')) closeSettings(); };
-  $('setPdf').onclick = function(){ exportPDF(); closeSettings(); };
-  $('setDocx').onclick = function(){ exportDocx(); closeSettings(); };
-  $('setPng').onclick = function(){ exportImage(); closeSettings(); };
-  $('setJson').onclick = function(){ exportJSON(); closeSettings(); };
-  $('setMdExport').onclick = function(){ exportMarkdown(); closeSettings(); };
-  $('setImport').onclick = function(){ var inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json'; inp.onchange = function(){ if(inp.files[0]) importJSON(inp.files[0]); }; inp.click(); };
-  $('setMdImport').onclick = function(){ var inp = document.createElement('input'); inp.type='file'; inp.accept='.md,text/markdown'; inp.onchange = function(){ if(inp.files[0]) importMarkdown(inp.files[0]); }; inp.click(); };
+  // 统一「导入或导出」入口：展开后分导入 / 导出两大板块
+  $('setIOToggle').onclick = function(){
+    var panel = $('ioPanel'), open = panel.hidden;
+    panel.hidden = !open;
+    this.classList.toggle('open', open);
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  $('setIOToggle').onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); this.click(); } };
+  $('ioImportBtn').onclick = function(){ $('ioFileInput').click(); };
+  $('ioFileInput').onchange = function(){ ioImportFiles(this.files); this.value = ''; };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-io-export]'), function(btn){
+    btn.onclick = function(){
+      var kind = btn.getAttribute('data-io-export');
+      if(kind === 'json') exportJSON();
+      else if(kind === 'md') exportMarkdown();
+      else if(kind === 'csv') ioExportCSV();
+      else if(kind === 'zip') ioExportZIP();
+      else if(kind === 'docx'){ exportDocx(); return; }
+      else if(kind === 'pdf'){ exportPDF(); closeSettings(); return; }
+      else if(kind === 'png') exportImage();
+    };
+  });
   $('setAbout').onclick = function(){ openLayer('aboutMask', this); };
 
   // 关于页
@@ -3491,6 +3513,370 @@ function registerSW(){
     console.log('[Leaf] SW skipped:', err.message);
   });
 }
+
+/* ---------- 统一导入 / 导出引擎（纯本地、零依赖） ---------- */
+function ioHTMLToText(html){
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var body = doc.body || doc.documentElement;
+  Array.prototype.forEach.call(body.querySelectorAll('script,style'), function(n){ n.remove(); });
+  function walk(node){
+    if(node.nodeType === 3) return node.nodeValue || '';
+    if(node.nodeType !== 1) return '';
+    var tag = (node.tagName || '').toLowerCase();
+    var inner = Array.prototype.map.call(node.childNodes, walk).join('');
+    if(/^h[1-6]$/.test(tag)) return '\n' + new Array(parseInt(tag[1],10)+1).join('#') + ' ' + inner.trim() + '\n\n';
+    if(tag === 'br') return '\n';
+    if(tag === 'p' || tag === 'div' || tag === 'li' || tag === 'blockquote' || tag === 'tr') return '\n' + inner.trim() + '\n';
+    if(tag === 'strong' || tag === 'b') return '**' + inner.trim() + '**';
+    if(tag === 'em' || tag === 'i') return '*' + inner.trim() + '*';
+    if(tag === 'code') return '`' + inner + '`';
+    if(tag === 'a') return inner.trim() ? '[' + inner.trim() + '](' + (node.getAttribute('href')||'') + ')' : '';
+    return inner;
+  }
+  return walk(body).replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim();
+}
+function ioParseCSV(text){
+  var rows = [], row = [], cur = '', q = false, i = 0;
+  text = text.replace(/^\uFEFF/, '');
+  while(i < text.length){
+    var ch = text[i];
+    if(q){
+      if(ch === '"'){
+        if(text[i+1] === '"'){ cur += '"'; i += 2; continue; }
+        q = false; i++; continue;
+      }
+      cur += ch; i++; continue;
+    }
+    if(ch === '"'){ q = true; i++; continue; }
+    if(ch === ','){ row.push(cur); cur = ''; i++; continue; }
+    if(ch === '\r' || ch === '\n'){
+      if(ch === '\r' && text[i+1] === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = ''; i++; continue;
+    }
+    cur += ch; i++;
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function ioNormCard(obj){
+  var content = obj.content != null ? obj.content : (obj.body != null ? obj.body : (obj.text != null ? obj.text : (obj.memo != null ? obj.memo : '')));
+  if(typeof content !== 'string') content = String(content == null ? '' : content);
+  if(obj.title && content.indexOf(String(obj.title)) !== 0) content = '# ' + obj.title + '\n\n' + content;
+  if(/<[a-z][\s\S]*>/i.test(content)) content = ioHTMLToText(content);
+  content = content.replace(/\s*#导入\/Markdown\s*$/, '').trim();
+  if(!content) return null;
+  var c = {
+    id: obj.id || uid(),
+    content: content,
+    tags: extractTags(content),
+    created: obj.created || obj.created_at || now(),
+    updated: obj.updated || obj.updated_at || obj.created || obj.created_at || now(),
+    pinned: !!obj.pinned,
+    deleted: false
+  };
+  if(obj.tags && Array.isArray(obj.tags)){
+    c.tags = c.tags.concat(obj.tags.map(function(t){ return String(t).replace(/^#/,'').trim(); }).filter(Boolean));
+    var seen = {}; c.tags = c.tags.filter(function(t){ if(seen[t]) return false; seen[t]=1; return true; });
+  }
+  return c;
+}
+function ioCSVToCards(text){
+  var rows = ioParseCSV(text);
+  if(!rows.length) return [];
+  var head = rows[0].map(function(s){ return String(s).trim().toLowerCase(); });
+  var find = function(names){
+    for(var i=0;i<names.length;i++){ var idx = head.indexOf(names[i]); if(idx >= 0) return idx; }
+    return -1;
+  };
+  var iContent = find(['content','body','text','memo','note','内容','正文']);
+  var iTitle = find(['title','标题','name']);
+  var iCreated = find(['created_at','created','date','time','创建时间','时间']);
+  var iTags = find(['tags','标签']);
+  var out = [];
+  for(var r=1;r<rows.length;r++){
+    var row = rows[r];
+    var obj = {};
+    if(iContent >= 0) obj.content = row[iContent] || '';
+    else if(iTitle >= 0) obj.content = row[iTitle] || '';
+    else obj.content = row.filter(Boolean).join('\n');
+    if(iTitle >= 0 && obj.title !== undefined) obj.title = row[iTitle] || '';
+    if(iCreated >= 0) obj.created = row[iCreated] || '';
+    if(iTags >= 0) obj.tags = String(row[iTags] || '').split(/[,，;；\s]+/).filter(Boolean);
+    var c = ioNormCard(obj);
+    if(c) out.push(c);
+  }
+  return out;
+}
+function ioMDToCards(text){
+  text = String(text || '').replace(/^\uFEFF/, '');
+  text = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  var parts = text.split(/\r?\n\s*(?:---+|\*{3,}|_{3,}|# .*|## .*)\s*\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!parts.length) parts = [text.trim()];
+  return parts.map(function(s){ return ioNormCard({ content: s }); }).filter(Boolean);
+}
+function ioENEXToCards(text){
+  var doc = new DOMParser().parseFromString(text, 'application/xml');
+  if(doc.querySelector('parsererror')) throw new Error('ENEX XML 无法解析');
+  var notes = doc.getElementsByTagName('note'), out = [];
+  for(var i=0;i<notes.length;i++){
+    var n = notes[i];
+    var title = (n.getElementsByTagName('title')[0] || {}).textContent || '';
+    var content = (n.getElementsByTagName('content')[0] || {}).textContent || '';
+    var created = (n.getElementsByTagName('created')[0] || {}).textContent || '';
+    var tags = Array.prototype.map.call(n.getElementsByTagName('tag'), function(t){ return t.textContent.trim(); }).filter(Boolean);
+    var md = ioHTMLToText(content);
+    var c = ioNormCard({ title: title, content: md, created: created, tags: tags });
+    if(c) out.push(c);
+  }
+  return out;
+}
+function ioHTMLToCards(text){
+  var doc = new DOMParser().parseFromString(text, 'text/html');
+  var blocks = doc.querySelectorAll('.memo, article, .note, .card');
+  if(blocks.length > 1){
+    var out = [];
+    Array.prototype.forEach.call(blocks, function(b){
+      var c = ioNormCard({ content: ioHTMLToText(b.innerHTML) });
+      if(c) out.push(c);
+    });
+    return out;
+  }
+  var c = ioNormCard({ content: ioHTMLToText(text) });
+  return c ? [c] : [];
+}
+function ioJSONToCards(text){
+  var data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  var arr = Array.isArray(data) ? data : (data && (data.notes || data.cards || data.data || data.items || data.memos));
+  if(!Array.isArray(arr)) throw new Error('JSON 中未找到卡片数组');
+  return arr.map(ioNormCard).filter(Boolean);
+}
+function ioBytesToLatin1(buf){
+  var s = '', chunk = 0x8000;
+  for(var i=0;i<buf.length;i+=chunk){
+    s += String.fromCharCode.apply(null, buf.subarray(i, Math.min(i+chunk, buf.length)));
+  }
+  return s;
+}
+function ioInflate(buf, raw){
+  if(typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持 ZIP 解压，请用 Edge/Firefox 打开');
+  var ds = new DecompressionStream(raw ? 'deflate-raw' : 'deflate');
+  var w = ds.writable.getWriter();
+  w.write(buf); w.close();
+  return new Response(ds.readable).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+}
+function ioUnzip(buf){
+  var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var eocd = -1;
+  for(var i=buf.length-22;i>=Math.max(0, buf.length-65558);i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('不是有效的 ZIP 文件');
+  var count = dv.getUint16(eocd+10, true), cdOff = dv.getUint32(eocd+16, true);
+  var files = new Map(), p = cdOff, dec = new TextDecoder('utf-8');
+  for(var n=0;n<count;n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p+10, true);
+    var csize = dv.getUint32(p+20, true);
+    var nlen = dv.getUint16(p+28, true), elen = dv.getUint16(p+30, true), clen = dv.getUint16(p+32, true);
+    var lho = dv.getUint32(p+42, true);
+    var name = dec.decode(buf.subarray(p+46, p+46+nlen));
+    p += 46 + nlen + elen + clen;
+    if(name.charAt(name.length-1) === '/') continue;
+    var lnlen = dv.getUint16(lho+26, true), lelen = dv.getUint16(lho+28, true);
+    var start = lho + 30 + lnlen + lelen;
+    var compressed = buf.subarray(start, start + csize);
+    var promise = method === 0 ? Promise.resolve(compressed) : (method === 8 ? ioInflate(compressed, true) : Promise.reject(new Error('ZIP 压缩方式不支持：'+method)));
+    files.set(name, promise);
+  }
+  return Promise.all(Array.from(files, function(e){
+    return e[1].then(function(data){ return [e[0], data]; }).catch(function(){ return [e[0], null]; });
+  })).then(function(pairs){
+    var m = new Map(); pairs.forEach(function(x){ if(x[1]) m.set(x[0], x[1]); }); return m;
+  });
+}
+function ioDOCXToCards(buf){
+  return ioUnzip(buf).then(function(files){
+    var doc = files.get('word/document.xml');
+    if(!doc) throw new Error('DOCX 缺少 word/document.xml');
+    var xml = new TextDecoder('utf-8').decode(doc);
+    var dom = new DOMParser().parseFromString(xml, 'application/xml');
+    var ps = dom.getElementsByTagName('w:p'), bufText = '', out = [];
+    for(var i=0;i<ps.length;i++){
+      var line = '';
+      var ts = ps[i].getElementsByTagName('w:t');
+      for(var j=0;j<ts.length;j++) line += (ts[j].textContent || '');
+      if(ps[i].getElementsByTagName('w:tab').length) line = line.replace(/^/, '\t');
+      line = line.trim();
+      if(!line){ if(bufText.trim()){ var c = ioNormCard({ content: bufText.trim() }); if(c) out.push(c); } bufText = ''; }
+      else bufText += (bufText ? '\n' : '') + line;
+    }
+    if(bufText.trim()){ var c2 = ioNormCard({ content: bufText.trim() }); if(c2) out.push(c2); }
+    return out;
+  });
+}
+async function ioPDFToCards(buf){
+  var raw = ioBytesToLatin1(buf);
+  var chunks = [raw];
+  if(typeof DecompressionStream !== 'undefined'){
+    var re = /stream\r?\n([\s\S]*?)\r?\nendstream/g, m;
+    while((m = re.exec(raw)) !== null){
+      var head = raw.slice(Math.max(0, m.index - 300), m.index);
+      if(/FlateDecode/.test(head)){
+        try{
+          var bytes = new Uint8Array(m[1].length);
+          for(var k=0;k<m[1].length;k++) bytes[k] = m[1].charCodeAt(k) & 0xff;
+          chunks.push(ioBytesToLatin1(await ioInflate(bytes, false)));
+        }catch(e){}
+      }
+    }
+  }
+  var text = '';
+  for(var ci=0;ci<chunks.length;ci++){
+    var s = chunks[ci], bt = /BT([\s\S]*?)ET/g, bm;
+    while((bm = bt.exec(s)) !== null){
+      var seg = bm[1];
+      var tok = /\((?:\\.|[^\\()])*\)\s*Tj|\[[\s\S]*?\]\s*TJ/g, tm;
+      while((tm = tok.exec(seg)) !== null){
+        var piece = tm[0];
+        var strs = piece.match(/\((?:\\.|[^\\()])*\)/g) || [];
+        for(var si=0;si<strs.length;si++){
+          var inner = strs[si].slice(1, -1).replace(/\\([nrtbf()\\])/g, function(_, ch){
+            return ch==='n'?'\n':ch==='r'?'\r':ch==='t'?'\t':ch==='b'?'\b':ch==='f'?'\f':ch;
+          }).replace(/\\([0-7]{1,3})/g, function(_, o){ return String.fromCharCode(parseInt(o,8)); });
+          text += inner;
+        }
+      }
+      text += '\n';
+    }
+  }
+  text = text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  if(!text) throw new Error('该 PDF 含扫描图或复杂字体编码，浏览器无法零依赖提取文字；请先另存为 TXT/DOCX 再导入');
+  return ioMDToCards(text);
+}
+function ioParseFile(name, buf){
+  var ext = (name.split('.').pop() || '').toLowerCase();
+  var text = new TextDecoder('utf-8').decode(buf);
+  if(ext === 'json') return Promise.resolve(ioJSONToCards(text));
+  if(ext === 'csv') return Promise.resolve(ioCSVToCards(text));
+  if(ext === 'md' || ext === 'markdown' || ext === 'txt') return Promise.resolve(ioMDToCards(text));
+  if(ext === 'enex' || ext === 'xml') return Promise.resolve(ioENEXToCards(text));
+  if(ext === 'html' || ext === 'htm' || ext === 'emlx') return Promise.resolve(ioHTMLToCards(text));
+  if(ext === 'docx') return ioDOCXToCards(buf);
+  if(ext === 'pdf') return ioPDFToCards(buf);
+  return Promise.reject(new Error('不支持的格式：.' + ext));
+}
+function ioCollectFromZip(buf, out, errors){
+  return ioUnzip(buf).then(function(files){
+    var tasks = [];
+    files.forEach(function(data, name){
+      var low = name.toLowerCase();
+      if(low.indexOf('__macosx/') === 0 || low.indexOf('.ds_store') >= 0) return;
+      if(/\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|mp3|mp4|bin|dll)$/.test(low)) return;
+      if(/\.(json|csv|md|markdown|txt|enex|xml|html|htm|emlx|docx|pdf|zip)$/.test(low)){
+        tasks.push(ioParseFile(name, data).then(function(cards){
+          out.push.apply(out, cards);
+        }).catch(function(e){ errors.push(name.split('/').pop() + '：' + e.message); }));
+      }
+    });
+    return Promise.all(tasks);
+  });
+}
+function ioImportFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if(!files.length) return;
+  var status = $('ioImportStatus');
+  status.textContent = '正在解析…';
+  var out = [], errors = [], chain = Promise.resolve();
+  files.forEach(function(f){
+    chain = chain.then(function(){
+      if(f.size > 40 * 1024 * 1024){ errors.push(f.name + '：超过 40MB 限制'); return; }
+      return f.arrayBuffer().then(function(buf){
+        var ext = (f.name.split('.').pop() || '').toLowerCase();
+        if(ext === 'zip') return ioCollectFromZip(buf, out, errors);
+        return ioParseFile(f.name, buf).then(function(cards){ out.push.apply(out, cards); })
+          .catch(function(e){ errors.push(f.name + '：' + e.message); });
+      });
+    });
+  });
+  chain.then(async function(){
+    var existing = {}, added = 0, skipped = 0;
+    cards.forEach(function(c){ existing[c.id] = 1; });
+    for(var i=0;i<out.length;i++){
+      var c = out[i];
+      if(!c.id || existing[c.id]){ skipped++; continue; }
+      existing[c.id] = 1;
+      await dbPut(c); added++;
+    }
+    await refresh();
+    var msg = '导入完成：新增 ' + added + ' 条' + (skipped ? '，跳过重复 ' + skipped + ' 条' : '');
+    if(errors.length) msg += '；' + errors.length + ' 项未解析（' + errors.slice(0,2).join('；') + (errors.length>2?'…':'') + '）';
+    status.textContent = msg;
+    toast(msg);
+  }).catch(function(e){
+    status.textContent = '导入失败：' + e.message;
+    alert('导入失败：' + e.message);
+  });
+}
+function ioExportCSV(){
+  var list = cards.filter(function(c){ return !c.deleted; });
+  if(!list.length){ toast('没有可导出的 MEMO'); return; }
+  var esc = function(s){ return '"' + String(s).replace(/"/g, '""') + '"'; };
+  var rows = ['platform,item_type,id,content,created_at,images'];
+  for(var i=0;i<list.length;i++){
+    var c = list[i];
+    var html = '<p>' + c.content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'“').replace(/'/g,'’').replace(/\n/g,'<br>') + '</p><p>#导入/Markdown </p>';
+    var ts = new Date(c.created || now()).toISOString().replace('T',' ').slice(0,19);
+    rows.push(['flomo','memo',c.id,html,ts,''].map(esc).join(','));
+  }
+  triggerDownload(new Blob(['\uFEFF' + rows.join('\r\n')], {type:'text/csv;charset=utf-8'}), 'leaf-'+Date.now()+'.csv');
+  toast('已导出 CSV（flomo 兼容）');
+}
+function ioZipStore(entries){
+  var crc = crc32(), enc = new TextEncoder(), locals = [], centrals = [], offset = 0;
+  entries.forEach(function(e){
+    var data = typeof e[1] === 'string' ? enc.encode(e[1]) : e[1];
+    var name = enc.encode(e[0]), sum = crc(data);
+    var lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0,true);
+    lh.setUint16(8,0,true); lh.setUint16(10,0,true); lh.setUint16(12,0,true);
+    lh.setUint32(14,sum,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true);
+    lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+    var a = new Uint8Array(lh.buffer), rec = new Uint8Array(a.length + name.length + data.length);
+    rec.set(a,0); rec.set(name,a.length); rec.set(data,a.length+name.length);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true);
+    ch.setUint16(8,0,true); ch.setUint16(10,0,true); ch.setUint16(12,0,true);
+    ch.setUint32(14,sum,true); ch.setUint32(18,data.length,true); ch.setUint32(22,data.length,true);
+    ch.setUint16(28,name.length,true); ch.setUint16(30,0,true); ch.setUint16(32,0,true); ch.setUint16(38,0,true);
+    var b = new Uint8Array(ch.buffer), crec = new Uint8Array(b.length + name.length);
+    crec.set(b,0); crec.set(name,b.length);
+    locals.push(rec); centrals.push(crec); offset += rec.length;
+  });
+  var cdSize = centrals.reduce(function(a,c){ return a + c.length; }, 0);
+  var eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true); eo.setUint16(4,0,true); eo.setUint16(6,0,true);
+  eo.setUint16(8,entries.length,true); eo.setUint16(10,entries.length,true);
+  eo.setUint32(12,cdSize,true); eo.setUint32(16,offset,true); eo.setUint16(20,0,true);
+  var all = locals.concat(centrals, [new Uint8Array(eo.buffer)]);
+  var total = all.reduce(function(a,c){ return a + c.length; }, 0), out = new Uint8Array(total), pos = 0;
+  all.forEach(function(part){ out.set(part, pos); pos += part.length; });
+  return out;
+}
+function ioExportZIP(){
+  var list = cards.filter(function(c){ return !c.deleted; });
+  if(!list.length){ toast('没有可导出的 MEMO'); return; }
+  var entries = [['leaf-backup.json', JSON.stringify(list, null, 2)]];
+  for(var i=0;i<list.length;i++){
+    var c = list[i];
+    var safe = (new Date(c.created || now())).toISOString().slice(0,10) + '-' + String(i+1).padStart(3,'0');
+    entries.push(['memo/' + safe + '.md', c.content]);
+  }
+  entries.push(['README.md', '# Leaf. 全量备份\n\nMEMO 数量：' + list.length + '\n\n`leaf-backup.json` 为完整数据（含标签、时间、置顶状态），`memo/` 为每条 MEMO 的 Markdown 原文。\n']);
+  triggerDownload(new Blob([ioZipStore(entries)], {type:'application/zip'}), 'leaf-backup-'+Date.now()+'.zip');
+  toast('已导出 ZIP 全量包');
+}
+
 
 /* ---------- 启动 ---------- */
 (async function init(){
