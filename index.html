@@ -3511,33 +3511,35 @@ function bind(){
     $('setCheckUpdate').onclick = function(){
       toast('正在检查更新…');
       var mb = document.querySelector('meta[name="leaf-build"]') || { content:'' };
-      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.2'])[1];
-      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.0'])[1];
-      fetch('https://raw.githubusercontent.com/wgfy-5903/Leaf-app/main/releases/leaf-update.json')
-        .then(function(r){ if(!r.ok) throw new Error('无法读取版本清单'); return r.json(); })
-        .then(function(m){
-          var needApp = cmpLeafVer(m.mobile, curApp) > 0;
-          var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
-          if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
-          var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
-            + (needCore ? 'Web Core ' + m.htmlcore : '');
-          if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
-          return fetch('https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest')
-            .then(function(r){ if(!r.ok) throw new Error('仓库尚未发布正式 Release'); return r.json(); })
-            .then(function(d){
-              var asset = (d.assets || []).filter(function(a){ return a.name === 'Leaf-demo-debug.apk'; })[0];
-              if(!asset) throw new Error('最新版本未附带 APK');
-              var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
-              if(plugin && plugin.downloadAndInstall){
-                return plugin.downloadAndInstall({ url: asset.browser_download_url })
-                  .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
-              }
-              location.href = asset.browser_download_url;
-            });
+      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.3'])[1];
+      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.6'])[1];
+      fetch('https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest')
+        .then(function(r){ if(!r.ok) throw new Error('仓库尚未发布正式 Release'); return r.json(); })
+        .then(function(d){
+          var asset = function(name){ return (d.assets || []).filter(function(a){ return a.name === name; })[0]; };
+          var mf = asset('leaf-update.json');
+          if(!mf) throw new Error('最新版本未附带版本清单');
+          return fetch(mf.browser_download_url).then(function(r){ return r.json(); }).then(function(m){
+            var needApp = cmpLeafVer(m.mobile, curApp) > 0;
+            var needCore = cmpLeafVer(m.htmlcore, curCore) > 0;
+            if(!needApp && !needCore){ toast('已是最新 Mobile ' + curApp + ' / Web Core ' + curCore); return; }
+            var what = (needApp ? '应用 Mobile ' + m.mobile : '') + (needApp && needCore ? ' + ' : '')
+              + (needCore ? 'Web Core ' + m.htmlcore : '');
+            if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
+            var apk = asset('Leaf-demo-debug.apk');
+            if(!apk) throw new Error('最新版本未附带 APK');
+            var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
+            if(plugin && plugin.downloadAndInstall){
+              return plugin.downloadAndInstall({ url: apk.browser_download_url })
+                .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
+            }
+            location.href = apk.browser_download_url;
+          });
         })
         .catch(function(err){ alert('检查更新失败：' + err.message); });
     };
   }
+
   bindShortcutUI();
   $('setAbout').onclick = function(){ openLayer('aboutMask', this); };
 
