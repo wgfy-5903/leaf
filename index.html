@@ -131,6 +131,8 @@
     touch-action:pan-x pan-y; overscroll-behavior:none;
   }
   .serif{font-family:"Leaf Serif","Noto Serif SC","Songti SC","SimSun","STSong",Georgia,serif}
+  /* 表单控件默认 UA 字体为黑体，显式继承正文宋体 */
+  input,button,textarea,select{ font-family:inherit }
   ::selection{background:rgba(47,158,158,0.22)}
 
   /* ===== MD1 窗口 / 层级规格表（唯一权威，改层级必须同步改这里） =====
