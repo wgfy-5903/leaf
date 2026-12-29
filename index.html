@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="leaf-build" content="htmlcore-1.0.11 | desktop-1.0.13 | mobile-1.0.7">
+<meta name="leaf-build" content="htmlcore-1.0.12 | desktop-1.0.14 | mobile-1.0.8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,9 +240,15 @@
     color:var(--muted); font-family:"Leaf Serif","Noto Serif SC","Songti SC","SimSun","STSong",Georgia,serif;
   }
   .sidebar-footer-item.sidebar-about span{ opacity:.75 }
-  .sidebar-footer-item.sidebar-about .about-version-lines{ display:flex; flex-direction:column; gap:3px; line-height:1.45 }
-  #appVersionLine[hidden]{ display:none }
-  .app-version-link{ cursor:pointer } .app-version-link:hover{ color:var(--cyan) }
+  .sidebar-footer-item.sidebar-app-version{
+    justify-content:flex-start; margin-top:4px; margin-left:-8px; padding:5px 8px;
+    border-radius:var(--r-xs); background:rgba(47,158,158,0.12); color:var(--cyan);
+    cursor:pointer; font-size:11.5px; letter-spacing:.3px; line-height:1.5;
+    font-family:"Leaf Serif","Noto Serif SC","Songti SC","SimSun","STSong",Georgia,serif;
+    transition:background var(--d1) var(--md-standard);
+  }
+  .sidebar-footer-item.sidebar-app-version:hover{ background:rgba(47,158,158,0.22) }
+  .sidebar-footer-item.sidebar-app-version[hidden]{ display:none }
 
   /* 顶栏不再收起（2026-11-10 方案 B，见交接文档）：
      面板打开时顶栏留在原位、只随景深退到背景层（被 scrim 压暗 / 被 --sbp 推远），
@@ -1291,10 +1297,10 @@
         <span>设置</span>
       </div>
       <div class="sidebar-footer-item sidebar-about" id="sideAboutBtn" title="关于 Leaf.">
-        <div class="about-version-lines">
-          <span>Leaf. Version 1.0.11</span>
-          <span id="appVersionLine" class="app-version-link" title="点击检查更新" hidden></span>
-        </div>
+        <span>Leaf. Version 1.0.12</span>
+      </div>
+      <div class="sidebar-footer-item sidebar-app-version" id="appVersionRow" title="点击检查更新" hidden>
+        <span id="appVersionLine"></span>
       </div>
     </div>
   </aside>
@@ -3543,6 +3549,7 @@ function bind(){
     }
   }
   if($('setCheckUpdate')) $('setCheckUpdate').onclick = triggerLeafUpdate;
+  window.triggerLeafUpdate = triggerLeafUpdate;
   if(leafIsDesktop){
     window.chrome.webview.addEventListener('message', function(e){
       try{
@@ -4117,11 +4124,14 @@ function bindShortcutUI(){
 
 /* ---------- 原生应用版本标记（仅 Windows / Android 显示，Web 端隐藏） ---------- */
 function showNativeAppVersion(platform, version){
-  var el = $('appVersionLine');
-  if(!el || !platform || !version) return;
+  var row = $('appVersionRow'), el = $('appVersionLine');
+  if(!row || !el || !platform || !version) return;
   el.textContent = '应用版本 ' + version;
-  el.onclick = function(e){ e.stopPropagation(); e.preventDefault(); triggerLeafUpdate(); };
-  el.hidden = false;
+  row.onclick = function(e){
+    e.stopPropagation(); e.preventDefault();
+    if(window.triggerLeafUpdate) window.triggerLeafUpdate();
+  };
+  row.hidden = false;
 }
 (function detectNativeAppVersion(){
   if(window.__LEAF_APP__ && window.__LEAF_APP__.version){
