@@ -3514,35 +3514,52 @@ function bind(){
     else if(leafIsAndroid){
       toast('正在检查更新…');
       var mb = document.querySelector('meta[name="leaf-build"]') || { content:'' };
-      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.10'])[1];
-      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.14'])[1];
+      var curApp = ((mb.content.match(/mobile-(\d+\.\d+\.\d+)/)) || [,'1.0.11'])[1];
+      var curCore = ((mb.content.match(/htmlcore-(\d+\.\d+\.\d+)/)) || [,'1.0.15'])[1];
+      var apiBase = 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases';
+      var apiAsset = function(id){ return apiBase + '/assets/' + id; };
       var getJson = function(url){
         return fetch(url, { cache:'no-store' })
           .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
           .then(function(t){
             t = String(t || '').trim();
-            if(t.charAt(0) !== '{') throw new Error('服务器返回非 JSON 页面');
+            if(t.charAt(0) !== '{'){
+              throw new Error('非 JSON（' + t.slice(0, 60).replace(/\s+/g,' ') + '）');
+            }
             return JSON.parse(t);
           });
       };
-      var apiLatest = 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/latest';
-      var apiAsset = function(id){ return 'https://api.github.com/repos/wgfy-5903/Leaf-app/releases/assets/' + id; };
-      // 清单走 API 资产接口（不带 Accept -> application/json，实测稳定 200）；直链仅作回退
-      var tryManifest = function(){
-        return getJson(apiLatest).then(function(d){
-          var list = d.assets || [];
-          var mf = list.filter(function(x){ return x.name === 'leaf-update.json'; })[0];
-          if(!mf) throw new Error('最新版本未附带版本清单');
-          return getJson(apiAsset(mf.id)).then(function(m){ m.__assets = list; return m; })
-            .catch(function(){ return getJson(mf.browser_download_url).then(function(m){ m.__assets = list; return m; }); });
-        }).catch(function(){
-          return getJson('https://github.com/wgfy-5903/Leaf-app/releases/download/mobile-v1.0.10/leaf-update.json')
-            .then(function(m){ m.__assets = null; return m; });
+      // 多源顺序尝试：国内 CDN 优先，其次 GitHub API，最后直链；任一源返回 JSON 即成功
+      var manifestSources = [
+        { tag:'CDN', url:'https://fastly.jsdelivr.net/gh/wgfy-5903/Leaf-app@mobile-v1.0.12/releases/leaf-update.json' },
+        { tag:'API', url:apiBase + '/latest', isLatest:true },
+        { tag:'直链', url:'https://github.com/wgfy-5903/Leaf-app/releases/download/mobile-v1.0.11/leaf-update.json' }
+      ];
+      var tryManifest = function(idx, errs){
+        if(idx >= manifestSources.length){
+          throw new Error('服务器返回非 JSON 页面：' + errs.join('；'));
+        }
+        var s = manifestSources[idx];
+        return getJson(s.url).then(function(d){
+          if(s.isLatest){
+            var mf = (d.assets || []).filter(function(x){ return x.name === 'leaf-update.json'; })[0];
+            if(!mf) throw new Error('最新版本未附带清单');
+            return getJson(apiAsset(mf.id)).then(function(m){
+              m.__assets = d.assets || [];
+              m.__tag = d.tag_name;
+              return m;
+            });
+          }
+          return d;
+        }).catch(function(err){
+          errs.push(s.tag + ':' + err.message);
+          return tryManifest(idx + 1, errs);
         });
       };
-      tryManifest().then(function(m){
+      tryManifest(0, []).then(function(m){
+        var tag = m.releaseTag || m.__tag || 'mobile-v1.0.11';
         var getAssets = m.__assets ? Promise.resolve(m.__assets)
-          : getJson(apiLatest).then(function(d){ return d.assets || []; }).catch(function(){ return []; });
+          : getJson(apiBase + '/latest').then(function(d){ return d.assets || []; }).catch(function(){ return []; });
         return getAssets.then(function(list){
           var asset = function(n){ return (list || []).filter(function(a){ return a.name === n; })[0]; };
           var needApp = cmpLeafVer(m.mobile, curApp) > 0;
@@ -3552,25 +3569,26 @@ function bind(){
             + (needCore ? 'Web Core ' + m.htmlcore : '');
           if(!confirm(what + ' 可用，是否下载安装新版应用包？')) return;
           var apk = asset('Leaf-demo-debug.apk');
-          if(!apk) throw new Error('最新版本未附带 APK');
-          // 原生 DownloadManager 请求 API 资产时带 Accept:octet-stream 才能拿到 APK 二进制；
-          // 降级到系统浏览器则必须用 browser_download_url（否则会下到 JSON 元数据）
+          var direct = 'https://github.com/wgfy-5903/Leaf-app/releases/download/' + tag + '/Leaf-demo-debug.apk';
+          var urls = [];
+          if(apk) urls.push(apiAsset(apk.id));
+          urls.push('https://ghproxy.net/' + direct);
+          urls.push(direct);
           var plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.LeafUpdater;
-          var apkUrl = (plugin && plugin.downloadAndInstall) ? apiAsset(apk.id) : apk.browser_download_url;
           if(plugin && plugin.downloadAndInstall){
-            return plugin.downloadAndInstall({ url: apkUrl })
+            return plugin.downloadAndInstall({ urls: urls, url: urls[0] })
               .then(function(){ toast('已开始下载，完成后请点通知栏安装'); });
           }
-          location.href = apkUrl;
+          location.href = direct;
         });
       }).catch(function(err){
         var msg = /timeout|canceled|failed to fetch|network|HTTP/i.test(String(err.message))
           ? '连接更新服务器失败，请检查网络后重试' : String(err.message);
-        toast('检查更新失败：' + msg, 5000);
+        toast('检查更新失败：' + msg, 8000);
       });
     }
-
   }
+
   if($('setCheckUpdate')) $('setCheckUpdate').onclick = triggerLeafUpdate;
   window.triggerLeafUpdate = triggerLeafUpdate;
   if(leafIsDesktop){
