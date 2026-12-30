@@ -11,6 +11,9 @@
 
 # Version 1.0.5 Release Note
 
-**HTMLCore 1.0.5 · tag `V105`** — 桌面端检查更新入口
+**HTMLCore 1.0.5 · tag `V105`** — In-app update check for desktop
+
+- Update entry: WebView2 injects window.__LEAF_APP__, surfacing 'Check for Updates' in Settings on native builds
+- Version clarity: the native shell reports its app version, so the sidebar footer distinguishes app updates from Web Core updates
 
 *「一叶落地，一念生根。」*

@@ -11,6 +11,9 @@
 
 # Version 1.0.12 Release Note
 
-**HTMLCore 1.0.12 · tag `V1012`** — 拆分关于与应用版本独立块并修复点击
+**HTMLCore 1.0.12 · tag `V1012`** — Split About and App Version into separate blocks, fix click
+
+- Clean separation: 'Leaf. Version x.y.z' and 'App Version' become two independent blocks, with the app-version row hidden by default on web
+- Working trigger: tapping the app-version row on native builds launches the update check directly
 
 *「一叶落地，一念生根。」*

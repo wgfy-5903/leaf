@@ -13,6 +13,11 @@
 
 # Version 1.0.4 Release Note
 
-**HTMLCore 1.0.4 · tag `V104`** — 统一导入导出入口与多格式支持
+**HTMLCore 1.0.4 · tag `V104`** — Unified import/export hub with multi-format support
+
+- One place for everything: a single collapsible 'Import or Export' item in Settings replaces seven scattered entries
+- Wide import: JSON / MD / TXT / CSV (RFC4180) / ZIP (recursive Notion & Obsidian unpacking) / DOCX / PDF / ENEX / HTML / eml, with multi-file input, id deduplication and per-file error reports
+- Complete export: JSON / MD / Word / PDF / PNG / CSV (flomo-compatible) / full ZIP archive
+- Archive fix: corrected two offset errors in the hand-written ZIP header of exportDocx so exported Word files are no longer corrupted
 
 *「一叶落地，一念生根。」*

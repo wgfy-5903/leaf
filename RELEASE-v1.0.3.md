@@ -13,6 +13,11 @@
 
 # Version 1.0.3 Release Note
 
-**HTMLCore 1.0.3 · tag `V103`** — 内置思源宋体与设计稿逐像素统一
+**HTMLCore 1.0.3 · tag `V103`** — Bundled Noto Serif SC and pixel-exact alignment with the design
+
+- Bundled typography: Leaf Serif (six Noto Serif SC WOFF2 files) ships in-app for consistent glyphs on every platform; Windows no longer falls back to blurry bitmap SimSun
+- Motion system: rebuilt strictly on Material Design 2, trimming ornamental effects down to three curves and four duration tiers
+- Pixel-exact layout: 1440×900 aligned to the Ardot design, with a new leaf-build marker and a unified sidebar footer (Settings → hairline → Version)
+- Detail fixes: form controls inherit the body serif, and the sidebar footer hairline aligns precisely with the left edge of the selected button
 
 *「一叶落地，一念生根。」*

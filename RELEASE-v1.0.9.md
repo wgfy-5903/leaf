@@ -11,6 +11,9 @@
 
 # Version 1.0.9 Release Note
 
-**HTMLCore 1.0.9 · tag `V109`** — 原生应用版本显示槽位
+**HTMLCore 1.0.9 · tag `V109`** — Native app version display slot
+
+- Dedicated slot: the sidebar footer reserves an 'App Version' row for native builds, hidden on the web
+- Two tracks, clearly told apart: Web Core and native shell versions now sit in their own places instead of being confused
 
 *「一叶落地，一念生根。」*

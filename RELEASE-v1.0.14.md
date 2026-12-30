@@ -11,6 +11,9 @@
 
 # Version 1.0.14 Release Note
 
-**HTMLCore 1.0.14 · tag `V1014`** — 移动端更新清单改走直链并加 JSON 校验
+**HTMLCore 1.0.14 · tag `V1014`** — Mobile manifest via direct link with JSON validation
+
+- Direct manifest: mobile update checks now fetch the manifest by direct link and validate its JSON structure, so an HTML error page is never mistaken for a manifest
+- Clear failure: invalid manifests report an explicit error instead of silently staying on the old build
 
 *「一叶落地，一念生根。」*

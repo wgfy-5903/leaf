@@ -11,6 +11,9 @@
 
 # Version 1.0.10 Release Note
 
-**HTMLCore 1.0.10 · tag `V1010`** — 移动端更新改走 API 资产
+**HTMLCore 1.0.10 · tag `V1010`** — Mobile updates switch to the API asset endpoint
+
+- Steadier downloads: APK fetches now use the GitHub API asset endpoint instead of direct links occasionally cut off by proxies
+- Per-asset Accept: APK requires Accept: application/octet-stream to return the binary, while manifests and APKs are handled separately
 
 *「一叶落地，一念生根。」*

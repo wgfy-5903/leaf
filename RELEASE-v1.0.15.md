@@ -12,6 +12,10 @@
 
 # Version 1.0.15 Release Note
 
-**HTMLCore 1.0.15 · tag `V1015`** — 分资产更新策略
+**HTMLCore 1.0.15 · tag `V1015`** — Per-asset update strategy
+
+- Manifest: leaf-update.json returns application/json only without an Accept header; octet-stream redirects it to an HTML page
+- APK: the opposite — Accept: application/octet-stream is required to receive the full binary
+- Separate paths: treating the two assets by their own rules stabilizes the mobile upgrade flow
 
 *「一叶落地，一念生根。」*

@@ -12,6 +12,10 @@
 
 # Version 1.0.6 Release Note
 
-**HTMLCore 1.0.6 · tag `V106`** — 可自定义快捷键 + 移动端更新 + 修复更新图标
+**HTMLCore 1.0.6 · tag `V106`** — Customizable shortcuts + mobile in-app updates + update icon fix
+
+- Your keys, your way: nine actions support click-to-record keycaps, Esc to cancel, Backspace to clear, conflict detection and reset to defaults, stored in localStorage leaf.shortcuts
+- Mobile upgrades: LeafUpdaterPlugin (DownloadManager + FileProvider + ACTION_VIEW) brings in-app update checks to Android
+- Icon fix: repaired the update entry icon rendering issue
 
 *「一叶落地，一念生根。」*

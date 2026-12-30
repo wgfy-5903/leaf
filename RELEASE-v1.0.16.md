@@ -12,6 +12,10 @@
 
 # Version 1.0.16 Release Note
 
-**HTMLCore 1.0.16 · tag `V1016`** — 移动端更新多源回退与诊断 + CDN 清单避开 7 天缓存
+**HTMLCore 1.0.16 · tag `V1016`** — Mobile multi-source fallback & diagnostics + CDN cache avoidance
+
+- Multi-source fallback: on DownloadManager STATUS_FAILED the next mirror is queued automatically; download timeouts 180s/120s, API requests 15s→60s
+- Readable diagnostics: mobile update failures now explain themselves instead of failing silently
+- Cache escape: the CDN manifest moved to a tag path to avoid jsDelivr's immutable @tag snapshot and 7-day cache
 
 *「一叶落地，一念生根。」*

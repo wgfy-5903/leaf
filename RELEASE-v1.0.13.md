@@ -11,6 +11,9 @@
 
 # Version 1.0.13 Release Note
 
-**HTMLCore 1.0.13 · tag `V1013`** — 应用版本朴素紧贴排版并统一设计稿
+**HTMLCore 1.0.13 · tag `V1013`** — Plain, snug app-version styling synced with the design
+
+- Restrained style: dropped the cyan pill and rounded corners for plain, snug type matching the sidebar paper, turning cyan only on hover
+- Design parity: version footers across the four-screen and three-screen Ardot designs were aligned round by round
 
 *「一叶落地，一念生根。」*
